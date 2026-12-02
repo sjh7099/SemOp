@@ -1,0 +1,15 @@
+# crawled data and run outputs (scripts/run_query.py --out): both contain review text
+/data/
+/results/
+/slurm_outputs/
+# lab material (snusemo): reference only, not part of this project
+/Practice/
+# LLM caches, Slurm and Ollama logs
+*.db
+semreview-*.out
+ollama-*.log
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.DS_Store

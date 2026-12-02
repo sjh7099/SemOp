@@ -1,0 +1,2 @@
+# semreview (src/) with its dependencies (openai, pydantic, pandas) and pytest
+-e .[dev]
