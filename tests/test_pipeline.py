@@ -181,19 +181,27 @@ def test_pipeline(reviews, labels, ctx):
             row["n_uncertain"], row["pos_ratio"]) == ("A(주)", "워라밸", 2, 0, 1, 1, 0, 0.0)
     assert (row["summary"], row["controversy"]) == (SUMMARY, CONTROVERSY)
 
-    # all categories of the 3 reviews read: labels r0 2, r1 3, r2 1 (failed) = 6; found 4, all right;
-    # sentiments right on 3 of them (r1 조직문화 is labeled 중립 = 혼합, the model said 긍정 and was unsure)
+    # all categories of the 3 reviews read: labels r0 2, r1 3, r2 1 (failed) = 6; found 4, all right
     s = score(extracted, labels.loc[["r0", "r1", "r2"]])
-    assert s["category"]["precision"] == 1.0 and s["category"]["recall"] == pytest.approx(4 / 6)
+    cat = s["category"]
+    assert list(cat.index) == ["보상·복지", "워라밸", "조직문화", "micro avg", "macro avg"]
+    assert tuple(cat.loc["워라밸"]) == (1.0, pytest.approx(2 / 3), pytest.approx(0.8), 3)   # r2 failed
+    assert tuple(cat.loc["조직문화"]) == (1.0, 0.5, pytest.approx(2 / 3), 2)                # r0's was missed
+    assert (cat.loc["micro avg", "precision"], cat.loc["micro avg", "recall"]) == (1.0, pytest.approx(4 / 6))
     assert s["verbatim"] == 1.0
-    assert s["sentiment"]["precision"] == pytest.approx(3 / 4) and s["sentiment"]["recall"] == pytest.approx(3 / 6)
-    assert (s["sentiment_accuracy"], s["matched"]) == (pytest.approx(3 / 4), 4)
-    assert (s["uncertain_accuracy"], s["uncertain_matched"]) == (0.0, 1)
+    # sentiments of the 4 pairs found and labeled: right on 3 (r1 조직문화 is labeled 중립 = 혼합, the model said 긍정)
+    sent = s["sentiment"]
+    assert (sent.loc["accuracy", "f1"], sent.loc["accuracy", "support"]) == (0.75, 4)
+    assert tuple(sent.loc["부정"]) == (1.0, 1.0, 1.0, 2) and tuple(sent.loc["긍정"]) == (0.0, 0.0, 0.0, 0)
+    assert s["confusion"].loc["혼합", "긍정"] == 1
+    by_category = s["sentiment_by_category"]                  # all 5 categories; no pairs: n 0, accuracy NaN
+    assert by_category["n"].tolist() == [1, 2, 0, 1, 0]
+    assert by_category["accuracy"].dropna().to_dict() == {"보상·복지": 1.0, "워라밸": 1.0, "조직문화": 0.0}
 
     # what run_query scores: the table SemIssueGroup gets, on the requested categories only
     s = score(before_grouping(result), labels.loc[["r0", "r1", "r2"]], ["워라밸"])
-    assert s["category"]["recall"] == pytest.approx(2 / 3) and s["sentiment"]["precision"] == 1.0
-
+    assert list(s["category"].index) == ["워라밸", "micro avg", "macro avg"]
+    assert s["category"].loc["워라밸", "recall"] == pytest.approx(2 / 3) and s["sentiment"].loc["accuracy", "f1"] == 1.0
 
 def test_split_gives_the_same_table_as_joint(reviews, ctx):
     joint = build_pipeline(["A"], ["워라밸", "조직문화", "보상·복지"]).run(reviews, ctx)

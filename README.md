@@ -58,7 +58,8 @@ src/semreview/
   ops.py        일반 연산자: Apply, by_company, by_period, by_categories, aggregate, join_company_info
   semantic.py   SemAspectExtract, SemExtractCategory, SemSentiment, SemIssueGroup (스키마와 프롬프트 포함)
   baseline.py   KeywordAspectExtract
-  evaluate.py   정답 라벨 대비 점수: load_labels(), category_labels(), sentiment_labels(), verbatim(), score()
+  metrics.py    범용 분류 지표: precision_recall_f1(), multilabel_report(), classification_report(), confusion_matrix()
+  evaluate.py   라벨과 aspect 테이블을 metrics.py 입력으로 바꿔 채점: load_labels(), category_labels(), sentiment_labels(), verbatim(), score()
   pipeline.py   build_pipeline(): 대표 질의를 파이프라인으로 조립 (EXTRACTORS: joint, split, keyword)
 scripts/
   run_query.py  대표 질의 실행: 단계별 비용과 결과 출력, --out으로 중간 결과 저장
@@ -130,6 +131,7 @@ kill %1
 ### 실행 (계산 노드, A6000 1장)
 
 `slurm_run.sh`가 그 노드에서만 접속되는 Ollama 서버를 작업마다 다른 포트로 띄우고, 명령이 끝나면 서버를 끕니다.
+서버를 띄운 뒤 모델을 GPU에 미리 올리고(/data에서 약 2분) 작업이 끝날 때까지 내리지 않으므로, 첫 질의와 실행시간 측정에 로딩 시간이 섞이지 않습니다.
 실행시간을 비교할 수 있도록 모든 실험을 A6000에서 돌립니다.
 
 ```bash
@@ -158,16 +160,18 @@ python scripts/run_query.py --company 한국지엠 --since 2025 --until 2025 --c
 
 `score(aspect 테이블, 라벨, 카테고리)`가 2단계에 들어간 리뷰의 라벨과 비교합니다. `run_query.py --labels`는 실행 후 이 점수를 출력합니다.
 
-- **카테고리 판별** (`category`): (review_id, category)의 P/R/F1. 정답은 `review_category`(`category_labels()`).
-- **감정** (`sentiment`): (review_id, category, sentiment)의 P/R/F1. 정답은 카테고리별 열(`sentiment_labels()`).
+지표 계산은 `metrics.py`(리뷰를 모르는 범용 함수, scikit-learn의 classification_report와 같은 정의)가 하고, `evaluate.py`는 라벨과 aspect 테이블을 그 입력으로 바꿉니다. 평균은 정답이나 예측에 한 번이라도 나온 라벨에 대해서만 냅니다.
+
+- **카테고리 판별** (`category`, multi-label): (review_id, category) 쌍으로 카테고리마다 P/R/F1과 support(정답 쌍 수), 그리고 micro avg(쌍 전체를 합쳐 계산)와 macro avg(카테고리 평균). 정답은 `review_category`(`category_labels()`).
+- **감정 분류** (`sentiment`, multi-class 긍정/부정/혼합): 카테고리를 맞힌 (review_id, category) 쌍에서 클래스마다 P/R/F1과 support, macro avg, accuracy(`f1` 열). 정답은 카테고리별 열(`sentiment_labels()`).
+  - 카테고리를 놓친 쌍은 `category`의 recall에서 셉니다. 감정 표에는 들어가지 않습니다.
+  - `confusion`: 혼동행렬(행 정답, 열 예측). `sentiment_by_category`: 카테고리별 쌍 수(`n`)와 감정 정확도.
   - **혼합과 중립은 한 클래스(`혼합`)로 봅니다** (팀 결정). 모델도 `긍정`/`부정`/`혼합` 중에서 답합니다.
   - 모델이 한 카테고리를 두 번 내면 연산자가 하나로 합칩니다(`review_sentiment()`): 감정이 모두 같으면 그 감정, 다르면 혼합.
-  - 카테고리를 놓치면 감정도 놓친 것으로 셉니다. 카테고리를 맞힌 쌍만 따로 본 정확도가 `sentiment_accuracy`(쌍 수 `matched`)이고,
-    그중 모델이 `uncertain`이라고 한 쌍의 정확도가 `uncertain_accuracy`(`uncertain_matched`)입니다. 불확실 표시가 실제 오답과 맞물리는지 봅니다.
 - **발췌 충실도** (`verbatim`): `extracted_review_text`의 조각이 모두 원문에 있는 행의 비율(공백 무시). 원문 그대로 발췌했는지 봅니다.
 - **호출 실패**: trace의 `failures`. 실패한 리뷰는 아무것도 예측하지 않은 것으로 셉니다.
 - **비용**: `Result.summary()`의 `calls`, `prompt_tokens`, `completion_tokens`, `sec`로 비교합니다.
-- 참고 기준선(dev 100건, 키워드 베이스라인): 카테고리 P 0.92 R 0.59 F1 0.72, 감정 P 0.65 R 0.42 F1 0.51, 감정 정확도 0.71(162쌍), 발췌 충실도 1.0.
+- 참고 기준선(dev 100건, 키워드 베이스라인): 카테고리 micro P 0.92 R 0.58 F1 0.72, macro F1 0.65; 감정(162쌍) macro F1 0.63, accuracy 0.71; 발췌 충실도 1.0.
 
 ## 아직 구현하지 않은 것 (코드에 `TODO`로 표시)
 

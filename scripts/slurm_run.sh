@@ -16,11 +16,21 @@ OLLAMA=$OLLAMA_DIR/bin/ollama
 export OLLAMA_MODELS=$OLLAMA_DIR/models
 export OLLAMA_HOST=127.0.0.1:$((20000 + ${SLURM_JOB_ID:-0} % 10000))   # this node only, one port per job
 export OLLAMA_NUM_PARALLEL=4                            # = run_query.py --workers
+export OLLAMA_KEEP_ALIVE=-1                             # keep the model loaded while the job lasts (default: 5 min idle)
 
 "$OLLAMA" serve > "ollama-${SLURM_JOB_ID:-local}.log" 2>&1 &
 SERVER=$!
 trap 'kill $SERVER' EXIT
 for _ in $(seq 60); do "$OLLAMA" list > /dev/null 2>&1 && break; sleep 1; done
 "$OLLAMA" list > /dev/null                             # still down: stop here and read the ollama log
+# Load the default model now (~2 min from /data), so neither the first query nor its timing includes it.
+python -c '
+import json, os, urllib.request
+from semreview.llm import DEFAULT_MODEL
+url = "http://" + os.environ["OLLAMA_HOST"] + "/api/generate"
+request = urllib.request.Request(url, json.dumps({"model": DEFAULT_MODEL}).encode())
+urllib.request.urlopen(request, timeout=600).read()      # an empty prompt only loads the model
+print(DEFAULT_MODEL, "loaded")
+'
 
 "$@"

@@ -1,4 +1,4 @@
-"""Scoring the opinion table against the labels.
+"""Scoring the aspect table against the labels: this file turns both into what metrics.py takes.
 
 The labels are a table of their own (load_labels), apart from the review table the pipeline reads,
 so no operator can see them. Its index is review_id and its columns are:
@@ -15,17 +15,10 @@ import re
 import pandas as pd
 
 from .data import CATEGORIES, SENTIMENTS, review_sentiment
+from .metrics import classification_report, confusion_matrix, multilabel_report
 
 LABEL_COLUMNS = ["review_category", *CATEGORIES]
-DETECT = ["review_id", "category"]                     # was the category found?
-SENTIMENT = ["review_id", "category", "sentiment"]     # ... and with the right sentiment?
-
-
-def precision_recall_f1(predicted: set, truth: set) -> dict[str, float]:
-    hit = len(predicted & truth)
-    p = hit / len(predicted) if predicted else 0.0
-    r = hit / len(truth) if truth else 0.0
-    return {"precision": p, "recall": r, "f1": 2 * p * r / (p + r) if p + r else 0.0}
+DETECT = ["review_id", "category"]                     # one item: a review and a category it covers
 
 
 def load_labels(path) -> pd.DataFrame:
@@ -70,39 +63,33 @@ def verbatim(extracted: pd.DataFrame) -> float:
     return sum(ok) / len(ok) if ok else 0.0
 
 
-def _mean(right: pd.Series) -> float:
-    return float(right.mean()) if len(right) else 0.0
-
-
-def score(extracted: pd.DataFrame, labels: pd.DataFrame, categories: list[str] | None = None) -> dict:
+def score(aspects: pd.DataFrame, labels: pd.DataFrame, categories: list[str] | None = None) -> dict:
     """How well an aspect table matches `labels`, the label rows of the reviews it was made from
     (reviews without labels are not scored), on `categories` (default: all five).
 
-    category: P/R/F1 of (review_id, category). A review whose call failed counts as finding nothing.
+    category: multi-label report of (review_id, category): P/R/F1 and support per category, micro and
+        macro averages. A review whose call failed counts as finding nothing.
     verbatim: share of rows whose extracted_review_text is really in the review.
-    With a sentiment column (not SemExtractCategory's output):
-    sentiment: P/R/F1 of (review_id, category, sentiment); a missed category is also a missed sentiment,
-        and a row whose sentiment call failed predicts none.
-    sentiment_accuracy: right sentiments among the `matched` (review_id, category) pairs found in both;
-        uncertain_accuracy: the same among the `uncertain_matched` pairs the model marked uncertain.
+    With a sentiment column (not SemExtractCategory's output), on the (review_id, category) pairs found
+    and labeled both (a missed category is counted in `category`, not here):
+    sentiment: multi-class report over 긍정/부정/혼합: P/R/F1 and support per class, macro avg, accuracy.
+    confusion: true sentiment (rows) x predicted sentiment (columns).
+    sentiment_by_category: pairs (n) and accuracy per category.
     """
     categories = list(categories or CATEGORIES)
-    pred = extracted[extracted["review_id"].isin(labels.index) & extracted["category"].isin(categories)]
-    truth = category_labels(labels)
+    pred = aspects[aspects["review_id"].isin(labels.index) & aspects["category"].isin(categories)]
     result = {"reviews": len(labels),
-              "category": precision_recall_f1(_tuples(pred, DETECT),
-                                              _tuples(truth[truth["category"].isin(categories)], DETECT)),
+              "category": multilabel_report(_tuples(pred, DETECT), _tuples(category_labels(labels), DETECT), categories),
               "verbatim": verbatim(pred)}
     if "sentiment" not in pred:
         return result
-    said = (pred.dropna(subset=["sentiment"]).groupby(DETECT)
-                .agg(sentiment=("sentiment", review_sentiment), uncertain=("uncertain", lambda u: bool(u.eq(True).any()))))
-    truth = sentiment_labels(labels)
-    truth = truth[truth["category"].isin(categories)].set_index(DETECT)["sentiment"]
+    said = pred.dropna(subset=["sentiment"]).groupby(DETECT)["sentiment"].agg(review_sentiment)
+    truth = sentiment_labels(labels).set_index(DETECT)["sentiment"]
     matched = said.index.intersection(truth.index)
-    right = said.loc[matched, "sentiment"] == truth[matched]
-    unsure = said.loc[matched, "uncertain"]
+    y_true, y_pred = truth[matched], said[matched]
+    right = (y_true == y_pred).groupby(level="category").agg(["size", "mean"])
     return result | {
-        "sentiment": precision_recall_f1(_tuples(said.reset_index(), SENTIMENT), _tuples(truth.reset_index(), SENTIMENT)),
-        "sentiment_accuracy": _mean(right), "matched": len(matched),
-        "uncertain_accuracy": _mean(right[unsure]), "uncertain_matched": int(unsure.sum())}
+        "sentiment": classification_report(y_true, y_pred, list(SENTIMENTS)),
+        "confusion": confusion_matrix(y_true, y_pred, list(SENTIMENTS)),
+        "sentiment_by_category": (right.set_axis(["n", "accuracy"], axis=1).reindex(categories)
+                                  .fillna({"n": 0}).astype({"n": int}))}
