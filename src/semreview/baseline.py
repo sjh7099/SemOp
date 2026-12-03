@@ -1,13 +1,14 @@
-"""Keyword-rule baseline for SemAspectExtract: the same opinion table, no LLM.
+"""Keyword-rule baseline for SemAspectExtract: the same aspect table, no LLM.
 
-A category is found by keywords; the sentiment comes from the column: pros(장점) -> 긍정, cons(단점) -> 부정.
+A category is found by keywords; the sentiment comes from the section: pros(장점) -> 긍정, cons(단점) -> 부정,
+and 혼합 when the category's keywords are in both.
 """
 from __future__ import annotations
 
 import pandas as pd
 
 from .core import Context, Op
-from .data import OPINION_COLUMNS
+from .data import ASPECT_COLUMNS, REVIEW_KEYS, review_sentiment
 
 # TODO: grow these lists from the labeled reviews; they are a first guess.
 KEYWORDS = {
@@ -21,17 +22,20 @@ COLUMN_SENTIMENT = {"pros": "긍정", "cons": "부정"}
 
 
 class KeywordAspectExtract(Op):
-    """Review -> one row per (column, category) whose keywords appear in that column."""
+    """Review -> one row per category whose keywords appear in pros or cons; the extracted text is
+    the whole section (or both, joined with ' / '), the reason the keywords found."""
 
     def run(self, df: pd.DataFrame, ctx: Context) -> pd.DataFrame:
         rows = []
         for review_id, row in df.iterrows():
-            for column, sentiment in COLUMN_SENTIMENT.items():
-                text = row[column]
-                for category, words in KEYWORDS.items():
-                    hits = [w for w in words if w in text]
-                    if hits:
-                        rows.append({"review_id": review_id, "company_name": row["company_name"],
-                                     "category": category, "opinion": text, "sentiment": sentiment,
-                                     "evidence": ", ".join(hits), "uncertain": False})
-        return pd.DataFrame(rows, columns=OPINION_COLUMNS)
+            review = {"review_id": review_id, **{k: row[k] for k in REVIEW_KEYS[1:]}}
+            for category, words in KEYWORDS.items():
+                found = {column: [w for w in words if w in row[column]] for column in COLUMN_SENTIMENT}
+                found = {column: hits for column, hits in found.items() if hits}
+                if found:
+                    rows.append({**review, "category": category,
+                                 "extracted_review_text": " / ".join(row[c] for c in found),
+                                 "sentiment": review_sentiment(COLUMN_SENTIMENT[c] for c in found),
+                                 "reason": "키워드: " + ", ".join(w for hits in found.values() for w in hits),
+                                 "uncertain": False})
+        return pd.DataFrame(rows, columns=ASPECT_COLUMNS)
