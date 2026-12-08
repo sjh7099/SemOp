@@ -36,6 +36,7 @@ def test_cache_answers_a_repeated_request(tmp_path):
     assert LLM(client=client, cache=cache).parse(messages, Answer).ok   # a later run reuses the file
     assert completions.requests == 1
     u = llm.usage
+    assert u.requests == 1
     assert (u.calls, u.cache_hits, u.failures, u.prompt_tokens, u.completion_tokens) == (1, 1, 0, 10, 2)
 
 

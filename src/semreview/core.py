@@ -48,11 +48,15 @@ class Result:
     def output(self) -> pd.DataFrame:
         return self.steps[-1].output
 
-    def summary(self) -> pd.DataFrame:
+    def summary(self, *, round_seconds: bool = True) -> pd.DataFrame:
         """One row per step: rows in and out, seconds, and LLM cost (like EXPLAIN ANALYZE)."""
-        cost = ["calls", "cache_hits", "failures", "prompt_tokens", "completion_tokens"]
-        return pd.DataFrame([{"step": s.name, "in": s.n_in, "out": s.n_out, "sec": round(s.seconds, 2),
-                              **{c: getattr(s.usage, c, 0) for c in cost}} for s in self.steps])
+        cost = ["calls", "cache_hits", "failures", "prompt_tokens", "completion_tokens", "requests"]
+        return pd.DataFrame([
+            {"step": s.name, "in": s.n_in, "out": s.n_out,
+             "sec": round(s.seconds, 2) if round_seconds else s.seconds,
+             **{c: getattr(s.usage, c, 0) for c in cost}}
+            for s in self.steps
+        ])
 
 
 class Pipeline:

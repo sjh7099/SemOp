@@ -37,6 +37,7 @@ class Usage:
     failures: int = 0           # requests that gave no usable answer
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    requests: int = 0           # uncached client invocations, including failures
 
     def __sub__(self, other: Usage) -> Usage:
         a, b = asdict(self), asdict(other)
@@ -75,6 +76,7 @@ class LLM:
                 self._count(cache_hits=1)
                 return schema.model_validate_json(row[0])
         self._wait_for_slot()
+        self._count(requests=1)
         try:
             response = self.client.chat.completions.parse(
                 model=self.model, messages=messages, response_format=schema, **self.params)

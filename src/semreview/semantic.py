@@ -8,8 +8,9 @@ All are new to this project (the lab had sem_filter and sem_agg):
                         with the verbatim text, sentiment, reason, uncertain     1 call per review
     SemExtractCategory  review -> one row per category, with the verbatim text   1 call per review
     SemSentiment        row -> the same row plus sentiment, reason, uncertain    1 call per row
-    SemIssueGroup       rows -> the same rows plus the summary of their category
+    SemIssueGroup       rows -> one row per (company, category) with summary bullets
                         and what its reviews disagree on                         1 call per (company, category)
+    SemInterviewSummary rows -> the same rows with a company-level interview summary
 
 SemAspectExtract does in one call what SemExtractCategory followed by SemSentiment does in two
 steps; both give the aspect table (data.ASPECT_COLUMNS), so either can feed the rest of the pipeline.
@@ -23,8 +24,10 @@ import pandas as pd
 from pydantic import BaseModel
 
 from .core import Context, Op
-from .data import ASPECT_COLUMNS, CATEGORIES, CATEGORY_COLUMNS, REVIEW_KEYS, SENTIMENTS, review_sentiment
+from .data import (ASPECT_COLUMNS, CATEGORIES, CATEGORY_COLUMNS, REVIEW_KEYS, SENTIMENTS,
+                   normalize_company_ids, review_sentiment)
 from .llm import parallel
+from .ops import company_category_keys, join_company_info, review_counts
 
 
 def columns_in(instruction: str) -> list[str]:
@@ -225,11 +228,10 @@ class Controversy(BaseModel):
 
 
 class CategorySummary(BaseModel):
-    summary: str
+    summary: list[str]
     controversies: list[Controversy]
 
 
-GROUP_KEYS = ["company_name", "category"]
 MAX_CONTROVERSIES = 3
 
 GROUP_INSTRUCTION = "이 카테고리에 대한 리뷰 발췌({extracted_review_text}, {sentiment})들을 요약하라."
@@ -237,19 +239,21 @@ GROUP_INSTRUCTION = "이 카테고리에 대한 리뷰 발췌({extracted_review_
 GROUP_SYSTEM = (
     "너는 한 기업의 한 카테고리에 대한 리뷰 발췌들을 읽고 요약한다.\n"
     "규칙:\n"
-    "- summary: 리뷰들이 이 카테고리에 대해 주로 말하는 내용을 2~3문장으로 요약한다. "
-    "많이 나온 내용을 먼저 쓰고, 리뷰에 없는 내용은 쓰지 않는다.\n"
+    "- summary는 핵심 의견을 담은 문자열 배열이다. 항목마다 주제 하나를 짧은 한 문장으로 쓰고, "
+    "많이 언급된 순서로 최대 3개를 낸다. 항목에 번호나 글머리 기호를 붙이지 않는다. "
+    "리뷰에 없는 내용은 쓰지 않고 요약할 내용이 없으면 빈 배열을 낸다.\n"
     f"- controversies: 같은 대상에 대해 리뷰끼리 평가가 엇갈리는 것(예: 야근이 잦다 vs 야근이 거의 없다)만 "
     f"최대 {MAX_CONTROVERSIES}개 쓴다. 엇갈리는 것이 없으면 빈 목록을 낸다.\n"
     "  - topic: 평가가 엇갈리는 대상(예: 야근).\n"
     "  - positive: 긍정적인 쪽 의견을 한 문장으로.\n"
     "  - negative: 부정적인 쪽 의견을 한 문장으로.\n"
-    'JSON으로만 답한다: {"summary": "...", "controversies": [{"topic": "...", "positive": "...", "negative": "..."}]}'
+    'JSON으로만 답한다: {"summary": ["..."], "controversies": [{"topic": "...", "positive": "...", "negative": "..."}]}'
 )
 
 
-def group_messages(instruction: str, columns: list[str], key: tuple, group: pd.DataFrame) -> list[dict]:
-    company, category = key
+def group_messages(instruction: str, columns: list[str], group: pd.DataFrame) -> list[dict]:
+    company = group["company_name"].iat[0]
+    category = group["category"].iat[0]
     body = "\n\n".join(f"[{n}]\n{render(row, columns)}" for n, (_, row) in enumerate(group.iterrows(), 1))
     return [{"role": "system", "content": GROUP_SYSTEM},
             {"role": "user", "content": f"기업: {company}\n카테고리: {category}\n{plain(instruction)}\n\n리뷰 발췌:\n{body}"}]
@@ -263,27 +267,107 @@ def controversy_text(result: CategorySummary | None) -> str | None:
                       for c in result.controversies[:MAX_CONTROVERSIES])
 
 
+def summary_bullets(points: list[str]) -> str:
+    lines = [" ".join(point.split()) for point in points if point.strip()]
+    return "\n".join(f"- {line}" for line in lines)
+
+
 class SemIssueGroup(Op):
-    """Aspect rows -> the same rows plus summary and controversy, the same for every row of a
-    (company, category): what its reviews mostly say, and what they disagree on (at most three).
-    One LLM call per (company, category); like a window function, it keeps the rows and aggregate
-    collapses them. A group whose call failed gets summary and controversy None.
+    """Collapse aspects into a row per company and category with a bullet summary and controversies.
+
+    A failed LLM call leaves the group's summary and controversy empty. With include_counts,
+    count distinct reviews and their sentiments from the input aspect rows.
     """
 
-    def __init__(self, instruction: str = GROUP_INSTRUCTION):
+    def __init__(self, instruction: str = GROUP_INSTRUCTION, *, include_counts: bool = False):
         self.instruction = instruction
+        self.include_counts = include_counts
 
     def run(self, df: pd.DataFrame, ctx: Context) -> pd.DataFrame:
         columns = check_columns(self.instruction, df)
-        groups = list(df.groupby(GROUP_KEYS))
+        keys = company_category_keys(df)
+        groups = list(df.groupby(keys, observed=True, dropna=False))
 
         def summarize(item):
-            key, rows = item
-            return ctx.llm.parse(group_messages(self.instruction, columns, key, rows), CategorySummary)
+            _, rows = item
+            return ctx.llm.parse(group_messages(self.instruction, columns, rows), CategorySummary)
 
         # TODO(scale): a large company has hundreds of rows per category; summarize chunks that fit
         # num_ctx, then summarize the chunk summaries (map -> reduce).
         results = parallel(summarize, groups, ctx.workers)
-        of_row = {i: result for (_, rows), result in zip(groups, results) for i in rows.index}
-        return df.assign(summary=[getattr(of_row.get(i), "summary", None) for i in df.index],
-                         controversy=[controversy_text(of_row.get(i)) for i in df.index])
+        rows = []
+        for (key, _), result in zip(groups, results):
+            summary = summary_bullets(result.summary) if result is not None else None
+            rows.append((*key, summary, controversy_text(result)))
+
+        summaries = pd.DataFrame(rows, columns=[*keys, "summary", "controversy"])
+        summaries = summaries.astype(df[keys].dtypes.to_dict())
+        if self.include_counts:
+            counts = review_counts(df).reset_index()
+            return counts.merge(summaries, on=keys, how="left", validate="one_to_one")
+        return summaries
+
+
+class InterviewSummary(BaseModel):
+    summary: list[str]
+
+
+INTERVIEW_SYSTEM = (
+    "한 기업의 면접 후기에서 지원자가 반복해서 마주친 질문 주제와 면접 진행 경험을 요약한다. "
+    "제공된 내용에 근거해 핵심을 최대 세 항목으로 작성한다. 각 항목은 짧은 한 문장이다. "
+    'JSON으로만 답한다: {"summary": ["..."]}'
+)
+INTERVIEW_BATCH_BYTES = 24_000
+
+
+def interview_batches(notes: list[str]):
+    """Keep interviews together when possible and bound each prompt for the 32K context."""
+    batch = []
+    size = 0
+    for note in notes:
+        parts = [note]
+        if len(note.encode("utf-8")) > INTERVIEW_BATCH_BYTES:
+            width = INTERVIEW_BATCH_BYTES // 4
+            parts = [note[start:start + width] for start in range(0, len(note), width)]
+        for part in parts:
+            part_size = len(part.encode("utf-8"))
+            if batch and size + 2 + part_size > INTERVIEW_BATCH_BYTES:
+                yield "\n\n".join(batch)
+                batch = []
+                size = 0
+            size += part_size + (2 if batch else 0)
+            batch.append(part)
+    if batch:
+        yield "\n\n".join(batch)
+
+
+class SemInterviewSummary(Op):
+    """Summarize unique interview notes once per selected company and join the result by ID."""
+
+    def __init__(self, interviews: pd.DataFrame):
+        self.interviews = interviews[["company_id", "질문 및 답변"]].assign(
+            company_id=normalize_company_ids(interviews["company_id"]),
+            **{"질문 및 답변": interviews["질문 및 답변"].astype("string").str.strip().replace("", pd.NA)},
+        ).dropna().drop_duplicates()
+
+    def run(self, df: pd.DataFrame, ctx: Context) -> pd.DataFrame:
+        selected = self.interviews[self.interviews["company_id"].isin(normalize_company_ids(df["company_id"]))]
+        groups = selected.groupby("company_id", sort=False)["질문 및 답변"].agg(list)
+
+        def summarize(text):
+            return ctx.llm.parse([{"role": "system", "content": INTERVIEW_SYSTEM},
+                                  {"role": "user", "content": text}], InterviewSummary).summary
+
+        def summarize_company(notes):
+            parts = [summarize(batch) for batch in interview_batches(notes)]
+            points = parts[0]
+            if len(parts) > 1:
+                partials = "\n\n".join(summary_bullets(part) for part in parts)
+                points = summarize(f"아래 면접 후기 부분 요약을 합쳐 기업별 핵심을 정리해라.\n\n{partials}")
+            return summary_bullets(points)
+
+        summaries = parallel(summarize_company, groups.tolist(), ctx.workers)
+        info = pd.DataFrame({"company_id": groups.index, "n_interview_reviews": groups.map(len).tolist(),
+                             "interview_summary": summaries}).astype({"interview_summary": "string"})
+        out = join_company_info(info)(df)
+        return out.assign(n_interview_reviews=out["n_interview_reviews"].fillna(0).astype(int))

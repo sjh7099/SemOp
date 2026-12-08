@@ -7,4 +7,4 @@ from .llm import LLM, Usage, parallel
 from .metrics import classification_report, confusion_matrix, multilabel_report, precision_recall_f1
 from .ops import Apply, aggregate, by_categories, by_company, by_period, join_company_info
 from .pipeline import build_pipeline
-from .semantic import SemAspectExtract, SemExtractCategory, SemIssueGroup, SemSentiment
+from .semantic import SemAspectExtract, SemExtractCategory, SemInterviewSummary, SemIssueGroup, SemSentiment

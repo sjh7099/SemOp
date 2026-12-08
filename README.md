@@ -1,180 +1,145 @@
-# semreview: Semantic Operator 기반 기업 리뷰 카테고리별 감성 분석
+# SemOp
 
-BKMS1 과제3 · 팀17 (서정훈, 조소소뜨, 홍예진)
+기업 리뷰에서 카테고리별 의견과 감정을 추출하고, **기업·카테고리당 한 행**으로 집계하는 Semantic Operator 파이프라인입니다. 면접 후기 요약과 직종별 연봉도 같은 결과 표에 붙일 수 있습니다.
 
-> 대표 질의: **"{A기업}의 리뷰 전체에서 {워라밸과 조직문화}에 대한 의견을 찾아, 긍/부정 언급 비율과 주요 이유를 보여줘."**
+> 한국지엠 리뷰에서 워라밸과 조직문화에 대한 의견을 찾아, 카테고리별 긍정 비율과 주요 이유를 보여줘.
 
-연산자, 파이프라인, LLM 호출 계층은 모두 이 저장소의 `src/semreview`에 직접 구현했습니다.
-수업 실습 시스템(snusemo)은 참고만 했고 import하지 않습니다. 실습 자료는 이 저장소에 포함하지 않습니다.
+BKMS1 과제 3 · 팀 17 (서정훈, 조소소뜨, 홍예진)
 
 ## 파이프라인
 
-| 단계 | 연산자 | 종류 | 하는 일 | 행 변화 |
-|---|---|---|---|---|
-| 1 | `Apply(by_company)`, `Apply(by_period)` | 일반 | 기업과 기간으로 리뷰 선택 (정형 열이라 LLM 불필요) | 리뷰 → 리뷰 |
-| 2 | **`SemAspectExtract`** | semantic | 리뷰를 카테고리별로 나누고(원문 발췌) 감정·이유·불확실 여부까지 판단 (리뷰당 LLM 1회) | 리뷰 1건 → 카테고리 수만큼의 행 |
-| 3 | `Apply(by_categories)` | 일반 | 요청한 카테고리의 행만 남김 | 행 → 행 |
-| 4 | **`SemIssueGroup`** | semantic | (기업, 카테고리)마다 발췌들을 요약하고, 리뷰끼리 평가가 엇갈리는 내용(최대 3개)을 따로 기록 (그룹당 LLM 1회) | 행 → 행 + `summary`, `controversy` |
-| 5 | `Apply(aggregate)` | 일반 | 리뷰 수, 긍정·부정·혼합 수, 긍정 비율을 코드로 세고 요약을 붙임 | 행 → (기업, 카테고리)별 1행 |
-
-2단계는 두 단계로 나눠서도 할 수 있습니다(`--extractor split`). 정확도와 비용을 비교하기 위한 것입니다.
-
-| `--extractor` | 2~3단계 | LLM 호출 |
-|---|---|---|
-| `joint` (기본) | `SemAspectExtract` → `by_categories` | 리뷰당 1회 |
-| `split` | **`SemExtractCategory`**(카테고리별 원문 발췌) → `by_categories` → **`SemSentiment`**(발췌마다 감정·이유·불확실) | 리뷰당 1회 + 요청한 카테고리의 행당 1회 |
-| `keyword` | `KeywordAspectExtract`(키워드 규칙, 베이스라인) → `by_categories` | 0 |
-
-`split`은 `by_categories`를 `SemSentiment` 앞에 두어, 요청한 카테고리만 감정을 묻습니다(pushdown).
-세 방식 모두 같은 열의 테이블(aspect 테이블)을 내므로 뒤 단계와 채점은 그대로입니다.
-
-| aspect 테이블 열 | 내용 |
-|---|---|
-| `review_id`, `company_id`, `company_name`, `date`, `review_text` | 리뷰에서 복사 |
-| `category` | 리뷰가 다루는 카테고리. 리뷰마다 카테고리당 1행 |
-| `extracted_review_text` | 그 카테고리에 대한 부분을 **원문 그대로** 발췌(여러 군데면 ` / `로 연결) |
-| `sentiment` | 긍정 / 부정 / 혼합 |
-| `reason` | 감정을 그렇게 판단한 이유(LLM이 한 문장으로) |
-| `uncertain` | 판단이 애매하면 True |
-
-LLM 호출이 실패한 리뷰는 `category`가 빈 1행으로 남고(`by_categories`에서 빠짐), 감정 판정이 실패한 행은 카테고리를 유지한 채 감정 열이 비어 있습니다.
-
-- 카테고리: 보상·복지, 워라밸, 성장·승진, 조직문화, 경영진·경영방향
-- 긍정 비율 = 긍정 리뷰 수 / (긍정 + 부정 리뷰 수). 혼합과 불확실은 따로 셉니다.
-- 최종 답은 (기업, 카테고리)마다 1행입니다: `n_reviews`, `n_pos`, `n_neg`, `n_neu`(혼합), `n_uncertain`, `pos_ratio`(긍/부정 언급 비율),
-  `summary`(주요 내용 요약), `controversy`(평가가 엇갈리는 내용, 예: `야근: 긍정 "야근이 거의 없다" vs 부정 "마감 때 야근이 잦다"`; 없으면 빈칸).
-  숫자는 코드가 세고, LLM은 요약과 엇갈리는 내용만 씁니다. `SemIssueGroup` 호출이 실패한 그룹은 요약 칸이 비어 있습니다.
-- 기업명은 `(주)`, `㈜`, `주식회사`, 공백을 빼고 비교합니다: `한국지엠`, `(주)한국지엠`이 모두 `한국지엠(주)`를 찾습니다.
-  없는 이름은 빈 결과 대신 비슷한 이름을 알려 주는 오류를 냅니다(`LG에너지솔루션` → `엘지에너지솔루션`).
-- 기간은 연도나 연월로 주고, 그 기간 전체를 포함합니다: `--since 2025 --until 2025`는 2025년 1~12월입니다.
-
-## 디렉토리
-
-```
-src/semreview/
-  core.py       Context, Op, Pipeline, Result.summary() (단계별 행 수, 시간, 호출 수, 토큰)
-  llm.py        LLM: OpenAI 호환 API(Ollama) + 캐시(SQLite) + 사용량 집계; parallel()
-  data.py       CSV 열 이름(COLUMNS), 카테고리, 감정, aspect 테이블 열, review_sentiment(), load_reviews()
-  ops.py        일반 연산자: Apply, by_company, by_period, by_categories, aggregate, join_company_info
-  semantic.py   SemAspectExtract, SemExtractCategory, SemSentiment, SemIssueGroup (스키마와 프롬프트 포함)
-  baseline.py   KeywordAspectExtract
-  metrics.py    범용 분류 지표: precision_recall_f1(), multilabel_report(), classification_report(), confusion_matrix()
-  evaluate.py   라벨과 aspect 테이블을 metrics.py 입력으로 바꿔 채점: load_labels(), category_labels(), sentiment_labels(), verbatim(), score()
-  pipeline.py   build_pipeline(): 대표 질의를 파이프라인으로 조립 (EXTRACTORS: joint, split, keyword)
-scripts/
-  run_query.py  대표 질의 실행: 단계별 비용과 결과 출력, --out으로 중간 결과 저장
-  Modelfile     qwen3.5:9b + 컨텍스트 32K
-  slurm_run.sh  GPU 1장에서 Ollama 서버를 띄우고 명령 실행 후 종료
-tests/          가짜 LLM으로 도는 테스트 (GPU·Ollama 불필요)
-data/           크롤링 원본 CSV (git 제외)
+```mermaid
+flowchart TD
+    Reviews["기업 리뷰 CSV"] --> Filter["기업·기간 필터"]
+    Query["질의 조건"] --> Filter
+    Query -.-> Extract["카테고리 발췌·감정 판정"]
+    Filter --> Extract
+    Extract --> Aggregate["기업·카테고리별 요약과 집계"]
+    Aggregate --> Join["선택 자료 결합"]
+    Interviews["면접 후기 · 기업별 요약"] -->|company_id| Join
+    Salaries["연봉 · 직종 선택 또는 기업 평균"] -->|company_id| Join
+    Join --> Output["기업·카테고리별 결과 표"]
 ```
 
-## 설치
+세 가지 추출 방식은 모두 리뷰·카테고리별 발췌 표를 만듭니다. `SemIssueGroup`은 기업·카테고리별 글머리표 요약과 상반 의견을 만들고, 코드로 고유 리뷰와 감정별 건수를 셉니다. `aggregate`는 이 건수로 긍정 비율을 계산합니다. [파이프라인 코드](src/semreview/pipeline.py)
 
-Python 3.10 이상.
+| 방식 | 추출·감정 처리 | 해당 구간의 LLM 요청 |
+| --- | --- | --- |
+| `joint` (기본) | `SemAspectExtract`에서 발췌와 감정 판정을 함께 수행한 뒤 요청 카테고리를 선택 | 리뷰당 1회 |
+| `split` | `SemExtractCategory` → 요청 카테고리 선택 → `SemSentiment` | 리뷰당 1회 + 선택된 발췌 행당 1회 |
+| `keyword` | 장점·단점 구역의 키워드 규칙으로 발췌와 감정 판정 | 0회 |
+
+`pos_ratio`는 해당 기업·카테고리의 **긍정 리뷰 수 ÷ 전체 고유 리뷰 수**입니다. 전체에는 혼합이나 감정값이 비어 있는 리뷰도 포함됩니다. 중립은 채점할 때 혼합에 포함됩니다.
+
+면접 후기는 기업별로 중복을 제거하고, 분량이 크면 나눠 요약한 뒤 합칩니다. 연봉은 지정 직종을 사용하고, 직종을 비우면 기업의 전체 직종 평균을 우선 사용합니다. 전체 직종 행이 없으면 직종별 평균을 단순평균합니다.
+
+## 설치와 입력 데이터
+
+Python 3.10 이상에서 저장소 루트를 기준으로 실행합니다. 테스트는 가짜 모델과 생성한 CSV를 사용합니다.
 
 ```bash
-python -m pip install -r requirements.txt   # semreview(편집 가능 설치) + openai, pydantic, pandas, pytest
-python -m pytest                            # 가짜 LLM으로 전체 파이프라인 확인
+python -m pip install -r requirements.txt
+python -m pytest -q
 ```
 
-## 데이터
+CSV는 `data/`에 준비하거나 실행 옵션으로 경로를 지정합니다. `data/`, `results/`, `slurm_outputs/`는 [Git 제외 대상](.gitignore)입니다.
 
-개발용 데이터는 `data/company_reviews_dev.csv`(20개 기업 × 5건 = 100건)이고, `run_query.py`의 기본값입니다.
-이 파일에는 리뷰와 정답 라벨이 함께 들어 있지만, 코드는 둘을 **다른 테이블로 읽습니다.**
-파이프라인은 라벨이 없는 리뷰 테이블만 받으므로, 어떤 연산자도 라벨을 볼 수 없습니다.
+| 입력 | 기본 배치의 파일 | 필수 열 |
+| --- | --- | --- |
+| 기업 리뷰 | `data/company_reviews_dev.csv` | `company_id`, `company_name`, `review_id`, `review_text`, `date` |
+| 평가 라벨 (선택) | 기본값은 리뷰 CSV와 동일 | `review_id`, `review_category`, 카테고리별 감정 열 5개 |
+| 면접 후기 (선택) | `data/interview_reviews_dev.csv` | `company_id`, `company_name`, `question_and_answer` |
+| 연봉 (선택) | `data/company_salary_dev.csv` | `company_id`, `company_name`, `occupation_level_1`, `occupation_level_2`, `average_salary` |
 
-| 테이블 | 읽는 함수 | 열 |
-|---|---|---|
-| 리뷰 (파이프라인 입력) | `load_reviews()` | `company_id`, `company_name`, `review_id`(index), `review_text`, `date` |
-| 라벨 (채점 전용) | `load_labels()` | `review_id`(index), `review_category`, 카테고리별 감정 열 5개 |
+- `review_id`로 리뷰와 라벨을 연결하고, `company_id`로 리뷰에 면접·연봉을 붙입니다. `date`는 `2025-03` 같은 연월을 받을 수 있습니다.
+- 면접과 연봉의 한글 헤더 `질문 및 답변`, `1차직종`, `2차직종`, `평균연봉`도 지원합니다.
+- 카테고리는 보상·복지, 워라밸, 성장·승진, 조직문화, 경영진·경영방향입니다. `review_category`에 `워라밸; 조직문화`처럼 적고, 각 감정 열에는 긍정·부정·혼합·중립 중 하나를 적습니다. 해당 주제가 없으면 그 열을 비웁니다.
+- 리뷰의 `[요약]`, `[장점]`, `[단점]`, `[경영진에게 바라는 점]` 구역은 별도 열로도 읽습니다. `keyword`는 장점·단점 구역을 사용합니다. 정답 라벨은 채점 단계에서 따로 읽습니다.
 
-| 열 | 내용 |
-|---|---|
-| `company_id`, `company_name` | 기업 ID와 이름(`한국지엠(주)`, `(주)엘지화학`처럼 `(주)`가 앞이나 뒤에 붙음). 둘은 1:1 |
-| `review_id` | 리뷰 ID. 두 테이블의 index |
-| `review_text` | `[요약]`, `[장점]`, `[단점]`, `[경영진에게 바라는 점]` 구역으로 된 본문. LLM은 이 열만 읽습니다 |
-| `date` | 작성 연월(`2020-01`). 2020-01-01로 읽습니다 |
-| `review_category` | **카테고리 판별의 정답 라벨**(`보상·복지; 워라밸`) |
-| `보상·복지`, `워라밸`, `성장·승진`, `조직문화`, `경영진·경영방향` | **감정의 정답 라벨**: 사람이 단 그 카테고리의 감정(`긍정`/`부정`/`혼합`/`중립`), 다루지 않으면 `None` |
+## Slurm에서 질의 실행
 
-리뷰 열 이름은 `src/semreview/data.py`의 `COLUMNS`에 한 번만 적습니다.
-라벨은 나중에 별도 파일(`review_id`와 라벨 열)로 나눠도 `load_labels()`가 그대로 읽습니다.
+[배치 스크립트](scripts/slurm_run.sh) 상단에서 클러스터의 GPU 설정과 `PYTHON_BIN`, `OLLAMA_DIR`를 맞춥니다. 배치는 `OLLAMA_DIR/bin/ollama`에서 서버를 시작하고 `OLLAMA_DIR/models`의 모델을 사용합니다. `qwen3.5-9b-32k`가 없으면 기본 모델 `qwen3.5:9b`를 사용해 [Modelfile](scripts/Modelfile)의 32K 컨텍스트 모델을 등록합니다. 이후 모델을 예열하고 질의를 실행합니다.
 
-`load_reviews()`는 `review_text`를 구역별 열 `summary, pros, cons, advice`로도 나눕니다(키워드 베이스라인이 사용).
-빈 리뷰와 중복 리뷰를 빼고, 같은 `review_id`에 본문이 다른 행이 있으면 오류를 냅니다.
+| 설정 | 용도 |
+| --- | --- |
+| `COMPANY`, `CATEGORIES`, `SINCE`, `UNTIL` | 대상 기업, 쉼표로 구분한 카테고리, 기간의 양 끝을 포함하는 연도 또는 연월 |
+| `QUERY_TEMPLATE`, `QUERY` | 기본 질의 문장과 자연어 질의 |
+| `REVIEWS_CSV`, `LABELS_CSV` | 리뷰와 라벨 파일. 라벨 없는 실행은 `LABELS_CSV=""` |
+| `INTERVIEW_CSV`, `SALARY_CSV` | 선택한 보충 자료. 사용을 건너뛰려면 스크립트에서 빈 문자열로 지정 |
+| `OCCUPATION_LEVEL_1`, `OCCUPATION_LEVEL_2` | 연봉 조회에 사용할 1차·2차 직종 |
+| `CACHE_SEED`, `OUTPUT_DIR` | 복사할 기존 캐시와 작업별 출력 경로. 빈 캐시로 시작하려면 `CACHE_SEED=""` |
 
-## LLM: Ollama + qwen3.5:9b
-
-로컬 무료 모델을 Ollama의 OpenAI 호환 API로 부릅니다. 모델은 Ollama의 `qwen3.5:9b`(9.0B, **Q4_K_M 4비트 양자화**)이고,
-컨텍스트를 32K로 지정해 `qwen3.5-9b-32k`로 씁니다.
-호출 기본 설정은 `temperature 0`, `presence_penalty 0`(모델 기본값 1.5를 끔), thinking 끔(`reasoning_effort: "none"`)이고,
-응답은 pydantic 스키마로 강제합니다.
-
-### 1회 준비 (master 노드, sudo 불필요)
-
-`/data`는 모든 노드가 공유하므로 프로그램과 모델을 여기에 둡니다.
+기본 실행은 스크립트의 설정값을 `QUERY_TEMPLATE`에 치환해 한국지엠의 워라밸·조직문화를 분석합니다. `QUERY`에 자연어 질의를 적으면 모델이 기업·기간·카테고리와 연봉 직종 조건을 해석합니다.
 
 ```bash
-export OLLAMA_DIR=/data/jeonghoonseo/ollama
-mkdir -p $OLLAMA_DIR
-curl -fL https://ollama.com/download/ollama-linux-amd64.tar.zst | zstd -d | tar -xf - -C $OLLAMA_DIR
-
-export OLLAMA_MODELS=$OLLAMA_DIR/models OLLAMA_HOST=127.0.0.1:11500
-export CUDA_VISIBLE_DEVICES=-1          # master의 GPU는 다른 사용자가 사용 중: 다운로드와 생성에는 GPU가 필요 없음
-$OLLAMA_DIR/bin/ollama serve > /dev/null 2>&1 &
-$OLLAMA_DIR/bin/ollama pull qwen3.5:9b
-$OLLAMA_DIR/bin/ollama create qwen3.5-9b-32k -f scripts/Modelfile
-kill %1
+mkdir -p slurm_outputs
+sbatch scripts/slurm_run.sh
 ```
 
-### 실행 (계산 노드, A6000 1장)
-
-`slurm_run.sh`가 그 노드에서만 접속되는 Ollama 서버를 작업마다 다른 포트로 띄우고, 명령이 끝나면 서버를 끕니다.
-서버를 띄운 뒤 모델을 GPU에 미리 올리고(/data에서 약 2분) 작업이 끝날 때까지 내리지 않으므로, 첫 질의와 실행시간 측정에 로딩 시간이 섞이지 않습니다.
-실행시간을 비교할 수 있도록 모든 실험을 A6000에서 돌립니다.
+이미 실행 중인 Ollama에 `qwen3.5-9b-32k` 모델이 등록돼 있으면 [Python 실행기](scripts/run_query.py)도 직접 사용할 수 있습니다.
 
 ```bash
-# 배치 작업
-sbatch scripts/slurm_run.sh python scripts/run_query.py --company 한국지엠 --categories 워라밸 조직문화 \
-    --labels data/company_reviews_dev.csv --cache cache.db --out results/한국지엠
-
-# 한 번에 vs 두 단계 비교 (dev 100건 전체, 5개 카테고리 모두)
-sbatch scripts/slurm_run.sh python scripts/run_query.py --extractor joint --labels data/company_reviews_dev.csv --cache joint.db
-sbatch scripts/slurm_run.sh python scripts/run_query.py --extractor split --labels data/company_reviews_dev.csv --cache split.db
-
-# 대화형: 서버가 떠 있는 셸이 열림
-srun --gres=gpu:A6000:1 --pty bash scripts/slurm_run.sh bash
-python scripts/run_query.py --company 한국지엠 --since 2025 --until 2025 --categories 워라밸
+python scripts/run_query.py --company 한국지엠 --categories 워라밸 조직문화 \
+  --out results/local_joint
 ```
 
-`run_query.py`의 주요 옵션은 다음과 같습니다.
-- `--company`: 기업명(여러 개 가능). 빼면 모든 기업입니다.
-- `--extractor joint|split|keyword`: 2단계 방식(위 표).
-- `--cache`: 같은 요청을 다시 보내지 않습니다. NFS에 있으므로 동시에 도는 실험은 파일을 나눠 씁니다.
-- `--since`, `--until`: 기간을 연도(`2025`)나 연월(`2025-03`)로 지정합니다. 양 끝을 포함합니다.
-- `--labels`: 라벨 파일을 주면 `SemIssueGroup`에 들어가는 aspect 테이블을 요청한 카테고리에 대해 채점해 출력합니다(dev CSV는 라벨을 포함).
-- `--out`: 단계별 중간 결과를 CSV로 저장합니다.
+## 추출 방식 비교 실험
 
-## 평가
+팀 개발셋은 기업 20곳의 리뷰 100건입니다. 아래 명령은 이 리뷰와 같은 라벨로 세 방식을 비교하며, 전체 기업·기간과 카테고리 5개를 사용합니다. `keyword`는 규칙 기반 품질 기준선이고, `split`은 `joint`의 호출 통합 효과를 비교하는 기준선입니다.
 
-`score(aspect 테이블, 라벨, 카테고리)`가 2단계에 들어간 리뷰의 라벨과 비교합니다. `run_query.py --labels`는 실행 후 이 점수를 출력합니다.
+```bash
+mkdir -p slurm_outputs
+for extractor in keyword split joint; do
+  sbatch scripts/slurm_run.sh python -u scripts/run_query.py \
+    --data data/company_reviews_dev.csv \
+    --labels data/company_reviews_dev.csv \
+    --extractor "$extractor" \
+    --out "results/dev100_$extractor"
+done
+```
 
-지표 계산은 `metrics.py`(리뷰를 모르는 범용 함수, scikit-learn의 classification_report와 같은 정의)가 하고, `evaluate.py`는 라벨과 aspect 테이블을 그 입력으로 바꿉니다. 평균은 정답이나 예측에 한 번이라도 나온 라벨에 대해서만 냅니다.
+시간과 비용을 비교할 때는 모델·GPU 종류·작업자 수를 맞추고 반복마다 다른 출력 폴더를 사용합니다. 위 비교는 면접·연봉 옵션을 생략하고 SQLite 캐시를 끕니다. `keyword`도 최종 카테고리 요약에 LLM을 사용하므로, 추출 단계 비용과 전체 비용을 함께 확인합니다.
 
-- **카테고리 판별** (`category`, multi-label): (review_id, category) 쌍으로 카테고리마다 P/R/F1과 support(정답 쌍 수), 그리고 micro avg(쌍 전체를 합쳐 계산)와 macro avg(카테고리 평균). 정답은 `review_category`(`category_labels()`).
-- **감정 분류** (`sentiment`, multi-class 긍정/부정/혼합): 카테고리를 맞힌 (review_id, category) 쌍에서 클래스마다 P/R/F1과 support, macro avg, accuracy(`f1` 열). 정답은 카테고리별 열(`sentiment_labels()`).
-  - 카테고리를 놓친 쌍은 `category`의 recall에서 셉니다. 감정 표에는 들어가지 않습니다.
-  - `confusion`: 혼동행렬(행 정답, 열 예측). `sentiment_by_category`: 카테고리별 쌍 수(`n`)와 감정 정확도.
-  - **혼합과 중립은 한 클래스(`혼합`)로 봅니다** (팀 결정). 모델도 `긍정`/`부정`/`혼합` 중에서 답합니다.
-  - 모델이 한 카테고리를 두 번 내면 연산자가 하나로 합칩니다(`review_sentiment()`): 감정이 모두 같으면 그 감정, 다르면 혼합.
-- **발췌 충실도** (`verbatim`): `extracted_review_text`의 조각이 모두 원문에 있는 행의 비율(공백 무시). 원문 그대로 발췌했는지 봅니다.
-- **호출 실패**: trace의 `failures`. 실패한 리뷰는 아무것도 예측하지 않은 것으로 셉니다.
-- **비용**: `Result.summary()`의 `calls`, `prompt_tokens`, `completion_tokens`, `sec`로 비교합니다.
-- 참고 기준선(dev 100건, 키워드 베이스라인): 카테고리 micro P 0.92 R 0.58 F1 0.72, macro F1 0.65; 감정(162쌍) macro F1 0.63, accuracy 0.71; 발췌 충실도 1.0.
+## 결과와 채점
 
-## 아직 구현하지 않은 것 (코드에 `TODO`로 표시)
+`--out` 폴더에는 입력 질의 `question.txt`, 단계별 CSV, `Summary.jsonl`이 저장됩니다. 마지막 단계의 CSV가 최종 결과 표입니다. 기본 배치의 결과는 `results/test_한국지엠_bullets-<job_id>/`에 저장됩니다.
 
-- 최적화: 마이크로 배치, `SemSentiment`에서 한 리뷰의 카테고리를 한 번에 판정, 추출 단계 pushdown(요청 카테고리만 추출), cascade(qwen3.5:4b → 9b, `uncertain` 행 재판정)
-- 큰 그룹 나눠 요약하기(SemIssueGroup: 조각마다 요약 → 요약들을 다시 요약), company_id로 연봉·면접 테이블 join, 키워드 목록 보강
-- 평가셋 추출(20개 기업 × 30건)과 실험 실행 스크립트
+Slurm 출력은 `slurm_outputs/semreview-<job_id>.out`, Ollama 로그는 `slurm_outputs/ollama-<job_id>.log`에서 확인할 수 있습니다.
+
+| `Summary.jsonl` 레코드 | 내용 |
+| --- | --- |
+| `run` | 모델·추출 방식·데이터·카테고리, 전체 실행 시간과 LLM 집계 |
+| `step` | 단계별 입력·출력 행 수, 시간, 요청·응답·캐시 적중·실패, 입력·출력 토큰 |
+| `evaluation` | `--labels`로 채점한 Precision·Recall·F1, 채점 쌍 수, 감정 정확도·혼동행렬, 발췌 충실도 |
+
+`requests`는 캐시 미적중 후 모델 클라이언트를 호출한 횟수이고 `calls`는 응답을 받은 횟수입니다. 전체 시간 `run.sec`은 데이터 로딩부터 최종 표 생성까지 측정합니다. Ollama 예열이 끝난 뒤 측정을 시작하고 채점과 파일 저장 전에 종료합니다.
+
+채점은 `SemIssueGroup` 직전의 발췌 표를 사용합니다. 카테고리는 `(review_id, category)` 쌍을 비교하고, 감정은 카테고리를 맞히고 감정값을 낸 쌍에서 비교합니다. 감정 macro F1과 함께 채점 쌍 수도 확인하세요. 발췌 충실도는 공백을 무시한 원문 포함 검사이며, 현재 구현에서는 빈 발췌도 통과할 수 있습니다. [채점 코드](src/semreview/evaluate.py)
+
+개발셋의 `keyword` 기준선은 카테고리 micro Precision 0.9205, Recall 0.5848, F1 0.7152입니다. 감정 macro F1은 162쌍에서 0.6318입니다.
+
+## 디렉토리 구조
+
+```text
+SemOp/
+├── src/semreview/
+│   ├── pipeline.py       추출 방식과 파이프라인 조립
+│   ├── semantic.py       발췌, 감정 판정, 리뷰·면접 요약
+│   ├── ops.py            필터, 집계, 연봉 선택과 조인
+│   ├── baseline.py       키워드 기준선
+│   ├── data.py           CSV 로딩과 입력 스키마
+│   ├── core.py           단계 실행과 비용 기록
+│   ├── llm.py            Ollama API, SQLite 캐시와 병렬 호출
+│   ├── evaluate.py       라벨 변환과 채점
+│   └── metrics.py        분류 평가 지표
+├── scripts/
+│   ├── run_query.py      질의 실행, 채점과 산출물 저장
+│   ├── slurm_run.sh      GPU 배치 실행
+│   └── Modelfile         Ollama 모델 설정
+├── tests/                연산자, 파이프라인, 캐시와 채점 테스트
+├── docs/                 과제 안내와 팀 제안서
+├── pyproject.toml        패키지와 의존성 설정
+└── requirements.txt      개발 환경 설치
+```
+
+후속 작업에는 쟁점별 근거 리뷰 집계, 큰 리뷰 그룹의 분할 요약, 마이크로배치와 조인 시점 비교, 제안서의 600건 최종 평가가 있습니다. [팀 제안서](docs/team17_proposal.pdf) · [과제 안내](docs/Assignment3_SemOp.pdf)
