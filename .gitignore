@@ -1,6 +1,12 @@
 # crawled data and run outputs (scripts/run_query.py --out): both contain review text
 /data/
-/results/
+/results/*
+!/results/joint_final/
+/results/joint_final/*
+!/results/joint_final/summary.json
+!/results/joint_final/Summary.jsonl
+!/results/joint_final/runtime.json
+!/results/joint_final/verification.json
 /slurm_outputs/
 # lab material (snusemo): reference only, not part of this project
 /Practice/

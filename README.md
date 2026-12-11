@@ -102,6 +102,105 @@ done
 
 ## 결과와 채점
 
+### 전체 기업 joint 평가
+
+`scripts/run_joint_benchmark.py`는 기존 `SemAspectExtract`의 joint 파이프라인을
+전체 기업·전체 기간·카테고리 5개에 실행합니다. 기업별 점수를 평균내지 않고 전체
+리뷰를 합쳐 카테고리 micro/macro Precision·Recall·F1, 감정 macro Precision·Recall·F1과
+정확도를 계산합니다. 카테고리와 감정을 모두 맞혀야 정답인 `joint_micro`도 함께
+저장하여 카테고리 누락과 모델 호출 실패를 반영합니다.
+
+```bash
+# LLM 호출 없이 데이터·라벨 검사
+python scripts/run_joint_benchmark.py \
+  --data '../최종 dataset/company_reviews_final.csv' \
+  --label-policy complete-only --check-only
+
+# 실행 중인 Ollama를 사용한 전체 기업 평가
+python scripts/run_joint_benchmark.py \
+  --data '../최종 dataset/company_reviews_final.csv' \
+  --label-policy complete-only --out results/joint_final
+```
+
+기본 라벨 정책은 `error`입니다. `미완료` 또는 언급 카테고리의 빈 감정값이 있으면
+LLM 호출 전에 중단합니다. `complete-only`를 명시하면 미완료 리뷰 전체를 제외하고
+카테고리·감정을 같은 표본으로 평가합니다. JSON에 전체·제외·평가 리뷰 수와 기업
+수를 기록하므로, 부분 평가를 전체 594건의 평가로 해석하지 않도록 확인합니다.
+완성된 라벨 파일에는 `--label-policy complete-only`를 생략해도 됩니다.
+
+실행 결과 폴더에는 `summary.json`, 기존과 호환되는 `Summary.jsonl`, 단계별 CSV,
+`evaluated_review_ids.csv`가 저장됩니다. `summary.json`은 전체 기업 통합 지표,
+추출 단계/전체 파이프라인 시간·처리량·LLM 사용량, 실패 수, 데이터·코드 SHA-256,
+모델 설정과 패키지 버전을 포함합니다. 기존 결과가 있는 폴더에는 덮어쓰지 않습니다.
+
+응답 캐시는 사용하지 않으며 첫 리뷰로 모델을 예열한 호출은 별도로 기록하고
+측정에서 제외합니다. 시간은 데이터 로딩부터 리뷰 파이프라인 완료까지이며 평가·저장은
+제외합니다. 면접 요약·연봉 조인은 비교 실험에 포함하지 않습니다. 정훈의 split/keyword
+결과와 비교할 때 데이터 표본, 모델, GPU, workers, 예열·캐시 조건을 맞춥니다.
+
+Slurm에서는 서버에 데이터 파일을 준비한 뒤 기존 배치 스크립트로 실행할 수 있습니다.
+
+```bash
+mkdir -p slurm_outputs
+sbatch scripts/slurm_run.sh python -u scripts/run_joint_benchmark.py \
+  --data data/company_reviews_final.csv \
+  --label-policy complete-only --out results/joint_final
+```
+
+### Joint 실측 결과 (2026-12-11)
+
+[전체 측정 결과](results/joint_final/summary.json) ·
+[실행 환경](results/joint_final/runtime.json) ·
+[독립 검산 결과](results/joint_final/verification.json)
+
+최종 CSV 594건 중 미완료 감정이 있는 283건을 제외한 **20개 기업·311개 리뷰**를
+합쳐 평가했습니다. 원래 dev 97건과 test 214건의 합계이므로 별도 test-only 성능은
+아닙니다. 중립은 기존 팀 기준에 따라 혼합으로 합쳤습니다.
+
+| 평가 대상 | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: |
+| 카테고리 추출 micro | 0.6963 | 0.8878 | 0.7805 |
+| 카테고리 추출 macro | 0.6994 | 0.8632 | 0.7530 |
+| 감정 분류 macro (카테고리 일치 쌍) | 0.6994 | 0.7168 | 0.6899 |
+| 카테고리·감정 동시 정답 micro | 0.5163 | 0.6583 | 0.5787 |
+
+감정 정확도는 카테고리가 일치한 704쌍에서 74.15%입니다. 발췌의 원문 포함률은
+85.95%이며, 이는 발췌의 의미적 타당성을 판정한 값은 아닙니다. 정답 카테고리 793쌍에
+대해 1,011쌍을 예측했고 704쌍이 일치했습니다. 특히 경영진·경영방향의 precision은
+0.3333, 혼합 감정의 F1은 0.4357로, 카테고리 과다 추출과 혼합 감정 구분이 주요
+개선 지점입니다. 이 수치는 이번 고정 프롬프트의 측정 결과이며 평가 데이터를 보고
+프롬프트를 재조정하지 않았습니다.
+
+| 측정 | 값 |
+| --- | ---: |
+| joint 추출 시간 | 3,943.67초 (약 65분 44초) |
+| 전체 리뷰 파이프라인 시간 | 4,664.94초 (약 77분 45초) |
+| 전체 처리량 | 약 4.00 리뷰/분 |
+| 추출 LLM 호출 | 311회 |
+| 요약 포함 전체 LLM 호출 | 411회 |
+| 전체 입력 / 출력 토큰 | 233,959 / 115,620 |
+| 실패 / 캐시 적중 | 0 / 0 |
+
+Apple M5·16 GiB에서 Ollama 0.40.21, Qwen3.5 9B **Q4_K_M**, Metal GPU,
+32,768 컨텍스트, workers=2/서버 병렬=2로 실행했습니다. 예열 1회(22.36초)는
+위 시간·호출·토큰 합계에서 제외했습니다. 서버의 412개 HTTP 응답(예열 포함)은
+모두 성공했고 컨텍스트 잘림은 없었습니다. GPU 서버에서 수행한 split/keyword와
+속도를 직접 비교하려면 동일한 장비와 실행 조건에서 다시 측정해야 합니다.
+
+로컬 재현 시 모델 형식을 고정하려면 `qwen3.5:9b-q4_K_M`을 받아,
+`FROM qwen3.5:9b-q4_K_M`과 `PARAMETER num_ctx 32768`로 모델을 생성합니다.
+Ollama 서버의 `OLLAMA_NUM_PARALLEL=2` 설정과 아래 명령의 `--workers 2`를 맞춥니다.
+
+```bash
+python scripts/run_joint_benchmark.py \
+  --data '../최종 dataset/company_reviews_final.csv' \
+  --label-policy complete-only --workers 2 \
+  --base-url http://127.0.0.1:11435/v1 --out results/joint_local_repeat
+```
+
+측정 요약 JSON 4개만 Git에 포함합니다. 리뷰 원문이 담긴 단계별 CSV와 모델 파일은
+로컬에 보관합니다.
+
 `--out` 폴더에는 입력 질의 `question.txt`, 단계별 CSV, `Summary.jsonl`이 저장됩니다. 마지막 단계의 CSV가 최종 결과 표입니다. 기본 배치의 결과는 `results/test_한국지엠_bullets-<job_id>/`에 저장됩니다.
 
 Slurm 출력은 `slurm_outputs/semreview-<job_id>.out`, Ollama 로그는 `slurm_outputs/ollama-<job_id>.log`에서 확인할 수 있습니다.
