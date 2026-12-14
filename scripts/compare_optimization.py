@@ -192,16 +192,29 @@ def main():
     root = Path(args.root)
     summaries = {n: json.loads((root / n / "summary.json").read_text()) for n in RUNS if (root / n / "summary.json").exists()}
     rows = {n: row_of(n, s) for n, s in summaries.items()}
+    # repeats: run 1 is the main folder, runs 2.. are repeats/rN/<name>
+    run_dirs = {n: [root / n] + sorted(d / n for d in (root / "repeats").glob("r*") if (d / n / "summary.json").exists())
+                for n in rows}
+    all_rows = {n: [row_of(n, json.loads((d / "summary.json").read_text())) | {"run": d.parent.name if d.parent != root else "r1"}
+                    for d in dirs] for n, dirs in run_dirs.items()}
+    numeric = [k for k in (next(iter(rows.values())) if rows else {})
+               if all(isinstance(r[k], (int, float, type(None))) and not isinstance(r[k], bool)
+                      for rs in all_rows.values() for r in rs)]
+    mean = {n: {k: (sum(r[k] for r in rs) / len(rs) if all(r[k] is not None for r in rs) else None) for k in numeric}
+            | {"experiment": n, "method": rs[0]["method"], "n_runs": len(rs)} for n, rs in all_rows.items()}
+    std = {n: {k: (pd.Series([r[k] for r in rs]).std(ddof=1) if len(rs) > 1 and all(r[k] is not None for r in rs) else None)
+               for k in numeric} for n, rs in all_rows.items()}
     comps = []
-    if {"split_b1", "joint_b1"} <= set(rows):
-        comps.append(deltas(rows["split_b1"], rows["joint_b1"], "A: Split -> Joint"))
-    for b in ("joint_b5", "joint_b10"):
-        if {"joint_b1", b} <= set(rows):
-            comps.append(deltas(rows["joint_b1"], rows[b], f"B: Joint batch 1 -> batch {rows[b]['batch_size']}"))
+    for label, src in (("run1", rows), ("mean", mean)):
+        if {"split_b1", "joint_b1"} <= set(src):
+            comps.append({"basis": label, **deltas(src["split_b1"], src["joint_b1"], "A: Split -> Joint")})
+        for b in ("joint_b5", "joint_b10"):
+            if {"joint_b1", b} <= set(src):
+                comps.append({"basis": label, **deltas(src["joint_b1"], src[b], f"B: Joint batch 1 -> batch {int(src[b]['batch_size'])}")})
     join = json.loads((root / "join_comparison.json").read_text()) if (root / "join_comparison.json").exists() else None
     if join:
         e, l = join["strategies"]["early_join"], join["strategies"]["late_join"]
-        comps.append({"comparison": "C: Early Join -> Late Join", "baseline": "early_join", "optimized": "late_join",
+        comps.append({"basis": "join medians", "comparison": "C: Early Join -> Late Join", "baseline": "early_join", "optimized": "late_join",
                       "scope": join["scope"],
                       "join_rows_reduction_pct": reduction(e["join_output_rows"], l["join_output_rows"]),
                       "join_time_median_reduction_pct": reduction(e["timing"]["join"]["median_ms"], l["timing"]["join"]["median_ms"]),
@@ -228,8 +241,8 @@ def main():
         checks["dataset"]["same_gold_as_original_594_csv"] = (g2[0] == keep and g2[1] == cat_gold and g2[2] == sent_gold and g2[3] == masked)
     runs = {}
     data_sha = hashlib.sha256(Path(args.data).read_bytes()).hexdigest()
-    for n, s in summaries.items():
-        d = root / n
+    for n, d in ((n if d.parent == root else f"{d.parent.name}/{n}", d) for n, dirs in run_dirs.items() for d in dirs):
+        s = json.loads((d / "summary.json").read_text())
         rc = recompute(d, gold)
         o = s["evaluation"]["overall"]
         log = pd.read_csv(d / "requests.csv")
@@ -256,6 +269,8 @@ def main():
     checks["runs"] = runs
     checks["comparison_rows_match_summaries"] = all(
         rows[n]["joint_micro_f1"] == summaries[n]["evaluation"]["overall"]["joint_micro"]["f1"] for n in rows)
+    checks["mean_rows_recomputed"] = all(
+        abs(mean[n]["total_sec"] - sum(r["total_sec"] for r in all_rows[n]) / len(all_rows[n])) < 1e-9 for n in mean)
     if join:
         checks["join"] = {"early_late_equal": join["equivalence_early_vs_late"]["equal"],
                           "late_equals_original_aggregate": join["late_vs_original_aggregate"]["equal"],
@@ -270,10 +285,13 @@ def main():
                "note": "The server CSV holds the 316 reviews with a valid label (594-row original with "
                        "unlabelled reviews removed). Its 5 unfinished cells are blank sentiments of listed "
                        "categories and are masked, exactly as 미완료 in the original."}
-    out = {"runs": rows, "comparisons": comps, "join": join and {k: join[k] for k in ["scope", "one_to_many_check",
+    out = {"runs": rows, "repeats": all_rows, "mean_over_runs": mean, "std_over_runs": std, "comparisons": comps, "join": join and {k: join[k] for k in ["scope", "one_to_many_check",
            "equivalence_early_vs_late", "late_vs_original_aggregate", "strategies"]}}
     (root / "comparison.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    flat = pd.DataFrame([{k: v for k, v in r.items() if k != "batch_recovery"} for r in rows.values()])
+    flat = pd.DataFrame([{k: v for k, v in r.items() if k != "batch_recovery"} for rs in all_rows.values() for r in rs]
+                        + [{**m, "run": "mean"} for m in mean.values()]
+                        + [{**sd, "experiment": n, "method": mean[n]["method"], "run": "std"} for n, sd in std.items()])
+    flat = flat[["experiment", "method", "run", *[c for c in flat.columns if c not in ("experiment", "method", "run")]]]
     flat.to_csv(root / "comparison.csv", index=False)
     pd.DataFrame(comps).to_csv(root / "comparison_deltas.csv", index=False)
     (root / "verification.json").write_text(json.dumps(checks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

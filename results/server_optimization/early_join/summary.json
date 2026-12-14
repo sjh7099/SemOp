@@ -1,0 +1,172 @@
+{
+  "created_at": "2026-12-14T15:44:33.655000+00:00",
+  "scope": "Join and relational processing only. LLM outputs (extraction and group summaries) are replayed from the server joint_b1 run, so LLM inference time is not included.",
+  "dataset": {
+    "label_policy": "valid-only",
+    "source_reviews": 316,
+    "loaded_reviews": 316,
+    "dropped_empty_or_duplicate_reviews": 0,
+    "excluded_no_valid_label_reviews": 0,
+    "evaluated_reviews": 316,
+    "evaluated_companies": 20,
+    "fully_labeled_reviews": 311,
+    "partially_labeled_reviews": 5,
+    "masked_category_cells": 5,
+    "gold_sentiment_pairs": 805,
+    "gold_category_pairs": 805,
+    "scorable_review_category_cells": 1575,
+    "evaluation_scope": "all_companies_pooled"
+  },
+  "llm_run": "/data/yejinhong/bkms/SemOp/results/server_optimization/joint_b1",
+  "company_info": "/data/yejinhong/bkms/SemOp/results/server_optimization/company_info/company_info.csv",
+  "data_sha256": "54a2ff1ef8833dcd81d9add05d230f3ea19ea38e46de5424f859c2664c37bb9f",
+  "company_info_sha256": "674f8a4d0adee4bef7d9878f72ed4c47a1fce059da501327b99f358c7542072e",
+  "info_columns": [
+    "n_interview_reviews",
+    "interview_summary",
+    "company_salaries"
+  ],
+  "repeats": 300,
+  "warmup_rounds": 20,
+  "order": "alternating (early, late), (late, early), ... with gc.collect() before each run",
+  "code": {
+    "commit": "2864fafc7669faf0874ea705f53c601c7912457b",
+    "dirty_files": [
+      "M .gitignore",
+      " M README.md",
+      " M scripts/compare_optimization.py",
+      "?? results/server_optimization/",
+      "?? scripts/make_tables.py",
+      "?? scripts/package_results.py"
+    ],
+    "source_sha256": {
+      "__init__.py": "00fce34b8983849d2e264ee9fb1e10c98624d158b29fd4e974d96e7e1de328c9",
+      "baseline.py": "9c6d7b2e35abaa567cfd2b4ecbe81e4b926791b1166214664dc3cf49e5b604e3",
+      "batching.py": "c2eb0457af129d4f914a3d645e9df85b16a99570beccc42cbe802055724736c8",
+      "benchmark.py": "5a2285e4efb81b6f00b5c102db14fc8fcd75f4016927aea01d4c43046240ea83",
+      "core.py": "07cdcfb7450f333e8640ec41f15c91e409d97aa8763e7628277dbb360a599c5a",
+      "data.py": "e63cb01f4eb718250eb687941677ff29e6d073ad3ace5d6e838fb34c359e4fe7",
+      "evaluate.py": "85766767c51674827c07263e49eebe2ac1b9cbc74285672a6d98c4755101cf4d",
+      "experiment.py": "905d2535400e1c0f0f79fc21215714c76fe402c26fefc07d78b83a254f458ae7",
+      "instrument.py": "ca424c60533fc9ce3a3ff0ce864819b9130b4951982f9f6a94193d7761b38257",
+      "joins.py": "7f302a24929dbf6e513e20f74505a62bcf663175c7017a5be49ed29fa7a7fc47",
+      "llm.py": "924cfbc20b87a7faa4835b2c3c07ef09fe5ae29578c60e5daef56c0f4b11b12f",
+      "metrics.py": "942bef46c67237e86c8360d194f5825d4d27582c7d8891f2a7a5f070052d290b",
+      "ops.py": "c194d2ab85da1e5a93dd50290777204077cd24c7f2102b4f6779d768d3700eda",
+      "pipeline.py": "dd124e03cedc2b30f0677bd166d7fb71cc6a3a2296df26ef03b4e6f1ffcfd3f6",
+      "semantic.py": "d35be4b5226d999f199e7db507b9a579e5b0b9c753ade16abf34997fb0522041"
+    }
+  },
+  "strategy": "early_join",
+  "join_left_rows": 316,
+  "join_right_rows": 20,
+  "join_output_rows": 316,
+  "join_output_columns": 11,
+  "join_output_bytes": 1039308,
+  "intermediate_bytes": {
+    "after_join": 1039308,
+    "aspects": 2707744,
+    "picked": 2707744,
+    "grouped": 237505,
+    "aggregated": 238305
+  },
+  "intermediate_rows": {
+    "after_join": 316,
+    "aspects": 1031,
+    "picked": 1031,
+    "grouped": 100,
+    "aggregated": 100
+  },
+  "intermediate_tables": [
+    "after_join",
+    "aspects",
+    "picked",
+    "grouped"
+  ],
+  "intermediate_bytes_sum": 6692301,
+  "intermediate_bytes_max": 2707744,
+  "result_bytes": 238305,
+  "tracemalloc_peak_bytes": 308799,
+  "timing": {
+    "join": {
+      "n": 300,
+      "mean_ms": 2.9724753566666666,
+      "median_ms": 2.921431,
+      "std_ms": 0.24620277821179598,
+      "min_ms": 2.838479,
+      "max_ms": 6.757909,
+      "p95_ms": 3.142865
+    },
+    "extract_replay": {
+      "n": 300,
+      "mean_ms": 1.50476306,
+      "median_ms": 1.488011,
+      "std_ms": 0.0488598048370928,
+      "min_ms": 1.448265,
+      "max_ms": 1.71117,
+      "p95_ms": 1.579687
+    },
+    "by_categories": {
+      "n": 300,
+      "mean_ms": 0.19339966,
+      "median_ms": 0.191268,
+      "std_ms": 0.0053567260196784065,
+      "min_ms": 0.186603,
+      "max_ms": 0.220634,
+      "p95_ms": 0.201014
+    },
+    "group": {
+      "n": 300,
+      "mean_ms": 10.45276584,
+      "median_ms": 10.3206195,
+      "std_ms": 0.40751564244592475,
+      "min_ms": 10.100083,
+      "max_ms": 14.81282,
+      "p95_ms": 10.920248
+    },
+    "aggregate": {
+      "n": 300,
+      "mean_ms": 1.0596112,
+      "median_ms": 1.0453584999999999,
+      "std_ms": 0.05015112877711456,
+      "min_ms": 1.011887,
+      "max_ms": 1.262522,
+      "p95_ms": 1.20214
+    },
+    "total": {
+      "n": 300,
+      "mean_ms": 16.223959983333334,
+      "median_ms": 16.037758500000002,
+      "std_ms": 0.5685981828925345,
+      "min_ms": 15.685829,
+      "max_ms": 21.033441,
+      "p95_ms": 16.813981
+    }
+  },
+  "result_rows": 100,
+  "equivalence": {
+    "equal": true,
+    "detail": "",
+    "rows": [
+      100,
+      100
+    ],
+    "columns": [
+      "category",
+      "company_id",
+      "company_name",
+      "company_salaries",
+      "controversy",
+      "interview_summary",
+      "n_interview_reviews",
+      "n_neg",
+      "n_neu",
+      "n_pos",
+      "n_reviews",
+      "n_uncertain",
+      "pos_ratio",
+      "summary"
+    ],
+    "hash_equal": true
+  }
+}

@@ -217,6 +217,47 @@ Slurm 출력은 `slurm_outputs/semreview-<job_id>.out`, Ollama 로그는 `slurm_
 
 개발셋의 `keyword` 기준선은 카테고리 micro Precision 0.9205, Recall 0.5848, F1 0.7152입니다. 감정 macro F1은 162쌍에서 0.6318입니다.
 
+## 서버 최적화 실험 (Split vs Joint, 마이크로 배치, Join 시점)
+
+과제 R4·R5용 최적화 전후 비교입니다. 같은 GPU 한 장에서 같은 모델과 설정으로 실험을 순차 실행하고, 정확도와 비용을 같은 기준으로 잽니다. 결과 해석은 [analysis.md](results/server_optimization/analysis.md), 발표용 표는 [tables/](results/server_optimization/tables/)에 있습니다.
+
+| 실험 | 비교 | 실행 단위 |
+| --- | --- | --- |
+| A. 호출 구성 | `split` (SemExtractCategory → SemSentiment) vs `joint` (SemAspectExtract) | `split_b1`, `joint_b1` |
+| B. 마이크로 배치 | joint 리뷰 1건 vs 5건 vs 10건을 LLM 요청 1회에 처리 (`SemAspectExtractBatch`) | `joint_b1`, `joint_b5`, `joint_b10` |
+| C. Join 시점 | 면접 요약·연봉을 리뷰 분석 전에 결합(Early) vs 집계 후 결합(Late) | `early_join`, `late_join` |
+
+**평가 표본 (`valid-only`)**: 유효한 감정 라벨(긍정·부정·혼합·중립)이 하나라도 있는 리뷰 316건(기업 20곳)을 평가합니다. 미완료 카테고리는 정답과 예측 양쪽에서 제외(마스킹)하므로 FP나 FN이 되지 않습니다. 정답 쌍은 805개이고 마스킹된 칸은 5개입니다. 기존 `complete-only`(311건)는 그대로 남아 있습니다. 채점은 기존 `score`·`overall_scores`를 그대로 사용하며, 20개 기업의 리뷰를 합쳐 계산합니다.
+
+**계측**: `ExperimentLLM`은 기존 `LLM`을 상속하고 요청마다 클라이언트 지연시간, 토큰, 재시도, 실패를 기록합니다. 기본 전송은 Ollama 네이티브 `/api/chat`입니다. Ollama의 OpenAI 호환 계층이 만드는 것과 같은 요청을 보내므로 messages, strict JSON 스키마, temperature 0, presence_penalty 0, think=false가 동일하고, 그 결과 `prompt_eval_duration`, `eval_duration`, `total_duration`, `load_duration`을 받을 수 있습니다. OpenAI 호환 응답(비스트리밍)에는 이 값들이 없습니다. 전송 방식 동등성 점검 결과는 [transport_check.json](results/server_optimization/transport_check.json)에 있습니다.
+
+**마이크로 배치**: 리뷰마다 `R1`…`Rn` 키를 붙이고, 응답 스키마의 키를 enum으로 제한합니다. 키 누락·중복은 해당 리뷰만 다시 보내고, 요청 실패·잘림·JSON 오류는 배치를 반으로 나눠 다시 보냅니다. 끝까지 실패한 리뷰는 기존 joint처럼 카테고리가 빈 실패 행으로 남습니다. 복구 요청도 호출 수, 토큰, 시간에 모두 포함됩니다. 병렬 요청 수(workers=2)와 배치 크기는 별개입니다.
+
+```bash
+# 환경 (서버): Python 3.11 독립 환경, Ollama 0.40.21 개인 설치
+python -m pip install -r requirements.txt && python -m pytest -q
+
+# 라벨 검사만 (모델 호출 없음): 316건, 20개 기업, 정답 805쌍, 마스킹 5칸
+python scripts/run_optimization.py --data /path/company_reviews_final.csv --check-only
+
+# 한 방식만 실행 (Ollama 실행 중일 때)
+python scripts/run_optimization.py --data /path/company_reviews_final.csv \
+  --extractor joint --batch-size 5 --workers 2 --base-url http://127.0.0.1:11434/v1 \
+  --out results/server_optimization/joint_b5
+
+# Slurm: GPU 1장에서 모든 실험을 순차 실행 (실험마다 Ollama 재시작 → 모델 적재 → 예열 1회 → 측정).
+# summary.json이 있는 실험은 건너뛰므로 같은 명령으로 재제출하면 이어서 실행됩니다.
+sbatch scripts/slurm_optimization.sh
+EXPERIMENTS="split_b1 joint_b1 joint_b5 joint_b10 company_info join repeats/r2/joint_b10 ..." \
+  EXTRA_STEPS="" sbatch scripts/slurm_optimization.sh
+
+# 비교표, 독립 검산, 발표용 표 (PNG 300 dpi + PDF + SVG)
+python scripts/compare_optimization.py --root results/server_optimization --data /path/company_reviews_final.csv
+python scripts/make_tables.py --root results/server_optimization
+```
+
+실험 폴더마다 `summary.json`(지표, 단계별 비용, 요청 통계, 실행 환경, 코드·데이터 해시), 기존 형식과 호환되는 `Summary.jsonl`, `requests.csv`(요청별 시간과 토큰), `batch_log.csv`(배치 검사·복구 기록)가 저장됩니다. Git에는 원문이 없는 이 요약 파일만 포함합니다. 리뷰 원문이 담긴 단계별 CSV, 리뷰 ID 목록, 면접 요약은 서버에만 보관합니다.
+
 ## 디렉토리 구조
 
 ```text
@@ -230,11 +271,22 @@ SemOp/
 │   ├── core.py           단계 실행과 비용 기록
 │   ├── llm.py            Ollama API, SQLite 캐시와 병렬 호출
 │   ├── evaluate.py       라벨 변환과 채점
-│   └── metrics.py        분류 평가 지표
+│   ├── metrics.py        분류 평가 지표
+│   ├── benchmark.py      joint 통합 평가 (complete-only)
+│   ├── experiment.py     최적화 실험 실행기, valid-only 표본과 마스킹 채점
+│   ├── instrument.py     요청별 시간·토큰 계측과 재시도 (Ollama 네이티브 API)
+│   ├── batching.py       마이크로 배치 joint 추출 (SemAspectExtractBatch)
+│   └── joins.py          Early/Late Join 비교
 ├── scripts/
 │   ├── run_query.py      질의 실행, 채점과 산출물 저장
 │   ├── slurm_run.sh      GPU 배치 실행
-│   └── Modelfile         Ollama 모델 설정
+│   ├── Modelfile         Ollama 모델 설정
+│   ├── run_optimization.py      최적화 실험 1회 실행
+│   ├── slurm_optimization.sh    서버 GPU 순차 실행과 재개
+│   ├── prepare_company_info.py  Join 실험용 기업별 면접 요약·연봉
+│   ├── run_join_experiment.py   Early vs Late Join 측정
+│   ├── compare_optimization.py  비교표와 독립 검산
+│   └── make_tables.py           발표용 표 이미지
 ├── tests/                연산자, 파이프라인, 캐시와 채점 테스트
 ├── docs/                 과제 안내와 팀 제안서
 ├── pyproject.toml        패키지와 의존성 설정

@@ -1,0 +1,555 @@
+{
+  "dataset": {
+    "reviews": 316,
+    "gold_category_pairs": 805,
+    "gold_sentiment_pairs": 805,
+    "masked_pairs": 5,
+    "expected": {
+      "reviews": 316,
+      "gold_pairs": 805,
+      "masked_pairs": 5
+    },
+    "ok": true,
+    "contains_all_311_reference_ids_in_order": true,
+    "added_reviews": 5,
+    "same_gold_as_original_594_csv": true
+  },
+  "runs": {
+    "split_b1": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 0,
+      "truncated": 0,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 924,
+        "verbatim_in_own_review": 742,
+        "verbatim_rate": 0.803030303030303,
+        "found_only_in_another_review": 0
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.7334058759521219,
+          "recall": 0.8372670807453416,
+          "f1": 0.7819025522041764,
+          "tp": 674,
+          "predicted": 919,
+          "gold": 805
+        },
+        "category_macro_f1": 0.750862529870884,
+        "sentiment_macro_f1": 0.6504330685365168,
+        "sentiment_accuracy": 0.7195845697329377,
+        "sentiment_pairs": 674,
+        "joint_micro": {
+          "precision": 0.5277475516866159,
+          "recall": 0.6024844720496895,
+          "f1": 0.5626450116009281,
+          "tp": 485,
+          "predicted": 919,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    },
+    "r2/split_b1": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 0,
+      "truncated": 0,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 930,
+        "verbatim_in_own_review": 744,
+        "verbatim_rate": 0.8,
+        "found_only_in_another_review": 0
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.7308108108108108,
+          "recall": 0.8397515527950311,
+          "f1": 0.7815028901734103,
+          "tp": 676,
+          "predicted": 925,
+          "gold": 805
+        },
+        "category_macro_f1": 0.7493915275820189,
+        "sentiment_macro_f1": 0.6527140966303578,
+        "sentiment_accuracy": 0.7204142011834319,
+        "sentiment_pairs": 676,
+        "joint_micro": {
+          "precision": 0.5264864864864864,
+          "recall": 0.6049689440993788,
+          "f1": 0.5630057803468208,
+          "tp": 487,
+          "predicted": 925,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    },
+    "r3/split_b1": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 0,
+      "truncated": 0,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 930,
+        "verbatim_in_own_review": 744,
+        "verbatim_rate": 0.8,
+        "found_only_in_another_review": 0
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.7308108108108108,
+          "recall": 0.8397515527950311,
+          "f1": 0.7815028901734103,
+          "tp": 676,
+          "predicted": 925,
+          "gold": 805
+        },
+        "category_macro_f1": 0.7493915275820189,
+        "sentiment_macro_f1": 0.6567960474937043,
+        "sentiment_accuracy": 0.7233727810650887,
+        "sentiment_pairs": 676,
+        "joint_micro": {
+          "precision": 0.5286486486486487,
+          "recall": 0.6074534161490683,
+          "f1": 0.5653179190751445,
+          "tp": 489,
+          "predicted": 925,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    },
+    "joint_b1": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 0,
+      "truncated": 0,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 1031,
+        "verbatim_in_own_review": 885,
+        "verbatim_rate": 0.8583899127061105,
+        "found_only_in_another_review": 0
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.6939571150097466,
+          "recall": 0.884472049689441,
+          "f1": 0.7777170944838887,
+          "tp": 712,
+          "predicted": 1026,
+          "gold": 805
+        },
+        "category_macro_f1": 0.747047698627909,
+        "sentiment_macro_f1": 0.6965557954580324,
+        "sentiment_accuracy": 0.7457865168539326,
+        "sentiment_pairs": 712,
+        "joint_micro": {
+          "precision": 0.5175438596491229,
+          "recall": 0.6596273291925466,
+          "f1": 0.5800109229929002,
+          "tp": 531,
+          "predicted": 1026,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    },
+    "r2/joint_b1": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 0,
+      "truncated": 0,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 1039,
+        "verbatim_in_own_review": 895,
+        "verbatim_rate": 0.861405197305101,
+        "found_only_in_another_review": 0
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.6856866537717602,
+          "recall": 0.8807453416149068,
+          "f1": 0.7710712343665036,
+          "tp": 709,
+          "predicted": 1034,
+          "gold": 805
+        },
+        "category_macro_f1": 0.7394932629053559,
+        "sentiment_macro_f1": 0.7066430238672162,
+        "sentiment_accuracy": 0.7559943582510579,
+        "sentiment_pairs": 709,
+        "joint_micro": {
+          "precision": 0.5183752417794971,
+          "recall": 0.6658385093167701,
+          "f1": 0.5829255029907559,
+          "tp": 536,
+          "predicted": 1034,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    },
+    "r3/joint_b1": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 0,
+      "truncated": 0,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 1023,
+        "verbatim_in_own_review": 883,
+        "verbatim_rate": 0.863147605083089,
+        "found_only_in_another_review": 0
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.6944990176817288,
+          "recall": 0.8782608695652174,
+          "f1": 0.775644541963796,
+          "tp": 707,
+          "predicted": 1018,
+          "gold": 805
+        },
+        "category_macro_f1": 0.7433595119652111,
+        "sentiment_macro_f1": 0.7012419426561212,
+        "sentiment_accuracy": 0.751060820367751,
+        "sentiment_pairs": 707,
+        "joint_micro": {
+          "precision": 0.5216110019646365,
+          "recall": 0.6596273291925466,
+          "f1": 0.5825562260010971,
+          "tp": 531,
+          "predicted": 1018,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    },
+    "joint_b5": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 1,
+      "truncated": 1,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 1074,
+        "verbatim_in_own_review": 926,
+        "verbatim_rate": 0.8621973929236499,
+        "found_only_in_another_review": 0
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.6669784845650141,
+          "recall": 0.8857142857142857,
+          "f1": 0.7609391675560297,
+          "tp": 713,
+          "predicted": 1069,
+          "gold": 805
+        },
+        "category_macro_f1": 0.7262894474956754,
+        "sentiment_macro_f1": 0.7300738417845575,
+        "sentiment_accuracy": 0.7896213183730715,
+        "sentiment_pairs": 713,
+        "joint_micro": {
+          "precision": 0.5266604303086997,
+          "recall": 0.6993788819875777,
+          "f1": 0.6008537886872999,
+          "tp": 563,
+          "predicted": 1069,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    },
+    "r2/joint_b5": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 0,
+      "truncated": 0,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 1058,
+        "verbatim_in_own_review": 887,
+        "verbatim_rate": 0.8383742911153119,
+        "found_only_in_another_review": 0
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.6771130104463438,
+          "recall": 0.8857142857142857,
+          "f1": 0.767491926803014,
+          "tp": 713,
+          "predicted": 1053,
+          "gold": 805
+        },
+        "category_macro_f1": 0.732802849761928,
+        "sentiment_macro_f1": 0.7132241770629895,
+        "sentiment_accuracy": 0.7699859747545582,
+        "sentiment_pairs": 713,
+        "joint_micro": {
+          "precision": 0.5213675213675214,
+          "recall": 0.6819875776397516,
+          "f1": 0.5909580193756728,
+          "tp": 549,
+          "predicted": 1053,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    },
+    "r3/joint_b5": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 0,
+      "truncated": 0,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 1063,
+        "verbatim_in_own_review": 917,
+        "verbatim_rate": 0.8626528692380057,
+        "found_only_in_another_review": 0
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.6691871455576559,
+          "recall": 0.8795031055900621,
+          "f1": 0.7600644122383252,
+          "tp": 708,
+          "predicted": 1058,
+          "gold": 805
+        },
+        "category_macro_f1": 0.725279172816309,
+        "sentiment_macro_f1": 0.7208710239391537,
+        "sentiment_accuracy": 0.7725988700564972,
+        "sentiment_pairs": 708,
+        "joint_micro": {
+          "precision": 0.5170132325141777,
+          "recall": 0.6795031055900621,
+          "f1": 0.5872249060654858,
+          "tp": 547,
+          "predicted": 1058,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    },
+    "joint_b10": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 0,
+      "truncated": 0,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 1043,
+        "verbatim_in_own_review": 937,
+        "verbatim_rate": 0.8983700862895494,
+        "found_only_in_another_review": 0
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.6695568400770713,
+          "recall": 0.8633540372670807,
+          "f1": 0.7542051003798156,
+          "tp": 695,
+          "predicted": 1038,
+          "gold": 805
+        },
+        "category_macro_f1": 0.7098301376750208,
+        "sentiment_macro_f1": 0.6948485564824841,
+        "sentiment_accuracy": 0.7467625899280576,
+        "sentiment_pairs": 695,
+        "joint_micro": {
+          "precision": 0.5,
+          "recall": 0.6447204968944099,
+          "f1": 0.5632121540965815,
+          "tp": 519,
+          "predicted": 1038,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    },
+    "r2/joint_b10": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 0,
+      "truncated": 0,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 1063,
+        "verbatim_in_own_review": 960,
+        "verbatim_rate": 0.90310442144873,
+        "found_only_in_another_review": 1
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.6587901701323251,
+          "recall": 0.8658385093167702,
+          "f1": 0.7482555018786903,
+          "tp": 697,
+          "predicted": 1058,
+          "gold": 805
+        },
+        "category_macro_f1": 0.69914893792364,
+        "sentiment_macro_f1": 0.7041121445443564,
+        "sentiment_accuracy": 0.7546628407460545,
+        "sentiment_pairs": 697,
+        "joint_micro": {
+          "precision": 0.497164461247637,
+          "recall": 0.653416149068323,
+          "f1": 0.5646806226516371,
+          "tp": 526,
+          "predicted": 1058,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    },
+    "r3/joint_b10": {
+      "same_review_ids_and_order": true,
+      "data_sha256_matches": true,
+      "category_micro_matches": true,
+      "category_macro_f1_matches": true,
+      "sentiment_macro_f1_matches": true,
+      "sentiment_accuracy_matches": true,
+      "sentiment_pairs_match": true,
+      "joint_micro_matches": true,
+      "request_count_matches": true,
+      "token_totals_match": true,
+      "failures_in_log": 0,
+      "truncated": 0,
+      "cache_hits": 0,
+      "excerpt_check": {
+        "aspect_rows": 1028,
+        "verbatim_in_own_review": 917,
+        "verbatim_rate": 0.892023346303502,
+        "found_only_in_another_review": 0
+      },
+      "recomputed": {
+        "category_micro": {
+          "precision": 0.6705767350928641,
+          "recall": 0.8521739130434782,
+          "f1": 0.75054704595186,
+          "tp": 686,
+          "predicted": 1023,
+          "gold": 805
+        },
+        "category_macro_f1": 0.7078604569383872,
+        "sentiment_macro_f1": 0.7061438911697088,
+        "sentiment_accuracy": 0.7594752186588921,
+        "sentiment_pairs": 686,
+        "joint_micro": {
+          "precision": 0.509286412512219,
+          "recall": 0.6472049689440994,
+          "f1": 0.5700218818380743,
+          "tp": 521,
+          "predicted": 1023,
+          "gold": 805
+        }
+      },
+      "all_ok": true
+    }
+  },
+  "comparison_rows_match_summaries": true,
+  "mean_rows_recomputed": true,
+  "join": {
+    "early_late_equal": true,
+    "late_equals_original_aggregate": true,
+    "early_join_rows_equal_reviews": true,
+    "company_info_one_row_per_company": true
+  }
+}

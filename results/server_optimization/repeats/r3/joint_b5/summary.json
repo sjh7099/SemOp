@@ -1,0 +1,839 @@
+{
+  "status": "completed",
+  "created_at": "2026-12-14T17:34:32.595459+00:00",
+  "experiment": {
+    "name": "joint_b5",
+    "extractor": "joint",
+    "batch_size": 5,
+    "workers": 2,
+    "expected_first_stage_requests_without_retry": 64
+  },
+  "dataset": {
+    "label_policy": "valid-only",
+    "source_reviews": 316,
+    "loaded_reviews": 316,
+    "dropped_empty_or_duplicate_reviews": 0,
+    "excluded_no_valid_label_reviews": 0,
+    "evaluated_reviews": 316,
+    "evaluated_companies": 20,
+    "fully_labeled_reviews": 311,
+    "partially_labeled_reviews": 5,
+    "masked_category_cells": 5,
+    "gold_sentiment_pairs": 805,
+    "gold_category_pairs": 805,
+    "scorable_review_category_cells": 1575,
+    "evaluation_scope": "all_companies_pooled"
+  },
+  "run": {
+    "type": "run",
+    "experiment": "joint_b5",
+    "extractor": "joint",
+    "batch_size": 5,
+    "model": "qwen3.5-9b-32k",
+    "params": {
+      "temperature": 0,
+      "presence_penalty": 0,
+      "reasoning_effort": "none"
+    },
+    "api": "ollama",
+    "workers": 2,
+    "cache_enabled": false,
+    "data": "/data/yejinhong/bkms/semop_server/data/company_reviews_final.csv",
+    "data_sha256": "54a2ff1ef8833dcd81d9add05d230f3ea19ea38e46de5424f859c2664c37bb9f",
+    "categories": [
+      "보상·복지",
+      "워라밸",
+      "성장·승진",
+      "조직문화",
+      "경영진·경영방향"
+    ],
+    "in": 316,
+    "out": 99,
+    "sec": 766.0050562770339,
+    "calls": 163,
+    "cache_hits": 0,
+    "failures": 0,
+    "prompt_tokens": 148176,
+    "completion_tokens": 121250,
+    "requests": 163
+  },
+  "warmup": {
+    "enabled": true,
+    "sec": 0.5804941420210525,
+    "operator": "SemAspectExtract",
+    "calls": 2,
+    "cache_hits": 0,
+    "failures": 0,
+    "prompt_tokens": 990,
+    "completion_tokens": 12,
+    "requests": 2,
+    "request_records": 2
+  },
+  "performance": {
+    "pipeline_seconds": 766.0050562770339,
+    "extraction_seconds": 638.6247854629764,
+    "sentiment_seconds": null,
+    "category_extraction_seconds": null,
+    "summarization_seconds": 127.33782772603445,
+    "pipeline_reviews_per_second": 0.4125299140136684,
+    "extraction_reviews_per_second": 0.4948132411912468,
+    "extraction_usage": {
+      "calls": 64,
+      "cache_hits": 0,
+      "failures": 0,
+      "prompt_tokens": 74748,
+      "completion_tokens": 105983,
+      "requests": 64
+    },
+    "failed_extraction_reviews": 0,
+    "extracted_category_rows": 1063
+  },
+  "inference": {
+    "extraction": {
+      "stages": [
+        "SemAspectExtract",
+        "by_categories"
+      ],
+      "seconds": 638.6247854629764,
+      "requests": 64,
+      "successful_requests": 64,
+      "failed_requests": 0,
+      "retry_requests": 0,
+      "failure_types": {},
+      "truncated_replies": 0,
+      "prompt_tokens": 74748,
+      "completion_tokens": 105983,
+      "total_tokens": 180731,
+      "cached_prompt_tokens": 0,
+      "latency_mean_sec": 19.915361202616623,
+      "latency_median_sec": 19.798920801025815,
+      "latency_p95_sec": 28.093700672837436,
+      "latency_max_sec": 32.42456663004123,
+      "latency_sum_sec": 1274.5831169674639,
+      "wall_clock_sec": 638.6247854629764,
+      "first_request_start_to_last_end_sec": 638.604327031062,
+      "items_per_request_mean": 4.9375,
+      "server_timings_available_requests": 64,
+      "prompt_eval_sec_sum": 29.189593999999996,
+      "token_generation_sec_sum": 1238.2408239989998,
+      "prompt_eval_sec_mean": 0.45608740624999994,
+      "token_generation_sec_mean": 19.34751287498437,
+      "prompt_eval_count_sum": 74748,
+      "eval_count_sum": 105983,
+      "generation_tokens_per_sec_server": 85.59158924975455,
+      "prompt_tokens_per_sec_server": 2560.7755969473233,
+      "other_latency_sec_sum": 7.152698968464165,
+      "server_total_sec_sum": 1274.380832807,
+      "load_sec_sum": 0.108963312,
+      "completion_tokens_per_wall_sec": 165.9550371556073,
+      "reviews_per_wall_sec": 0.4948132411912468
+    },
+    "total": {
+      "seconds": 766.0050562770339,
+      "requests": 163,
+      "successful_requests": 163,
+      "failed_requests": 0,
+      "retry_requests": 0,
+      "failure_types": {},
+      "truncated_replies": 0,
+      "prompt_tokens": 148176,
+      "completion_tokens": 121250,
+      "total_tokens": 269426,
+      "cached_prompt_tokens": 0,
+      "latency_mean_sec": 9.369869446529767,
+      "latency_median_sec": 3.9597497780341655,
+      "latency_p95_sec": 25.39477768167854,
+      "latency_max_sec": 32.42456663004123,
+      "latency_sum_sec": 1527.288719784352,
+      "wall_clock_sec": 766.0050562770339,
+      "first_request_start_to_last_end_sec": 765.9415315981023,
+      "items_per_request_mean": 2.5460122699386503,
+      "server_timings_available_requests": 163,
+      "prompt_eval_sec_sum": 66.98764899799998,
+      "token_generation_sec_sum": 1446.180114996,
+      "prompt_eval_sec_mean": 0.4109671717668711,
+      "token_generation_sec_mean": 8.872270644147239,
+      "prompt_eval_count_sum": 148176,
+      "eval_count_sum": 121250,
+      "generation_tokens_per_sec_server": 83.84156215585593,
+      "prompt_tokens_per_sec_server": 2211.9898550914068,
+      "other_latency_sec_sum": 14.120955790352127,
+      "server_total_sec_sum": 1526.871017814,
+      "load_sec_sum": 0.225633735,
+      "completion_tokens_per_wall_sec": 158.2887723865737,
+      "reviews_per_wall_sec": 0.4125299140136684
+    },
+    "by_stage": {
+      "SemAspectExtract": {
+        "seconds": 638.6244533699937,
+        "usage": {
+          "calls": 64,
+          "cache_hits": 0,
+          "failures": 0,
+          "prompt_tokens": 74748,
+          "completion_tokens": 105983,
+          "requests": 64
+        },
+        "requests": 64,
+        "successful_requests": 64,
+        "failed_requests": 0,
+        "retry_requests": 0,
+        "failure_types": {},
+        "truncated_replies": 0,
+        "prompt_tokens": 74748,
+        "completion_tokens": 105983,
+        "total_tokens": 180731,
+        "cached_prompt_tokens": 0,
+        "latency_mean_sec": 19.915361202616623,
+        "latency_median_sec": 19.798920801025815,
+        "latency_p95_sec": 28.093700672837436,
+        "latency_max_sec": 32.42456663004123,
+        "latency_sum_sec": 1274.5831169674639,
+        "wall_clock_sec": 638.6244533699937,
+        "first_request_start_to_last_end_sec": 638.604327031062,
+        "items_per_request_mean": 4.9375,
+        "server_timings_available_requests": 64,
+        "prompt_eval_sec_sum": 29.189593999999996,
+        "token_generation_sec_sum": 1238.2408239989998,
+        "prompt_eval_sec_mean": 0.45608740624999994,
+        "token_generation_sec_mean": 19.34751287498437,
+        "prompt_eval_count_sum": 74748,
+        "eval_count_sum": 105983,
+        "generation_tokens_per_sec_server": 85.59158924975455,
+        "prompt_tokens_per_sec_server": 2560.7755969473233,
+        "other_latency_sec_sum": 7.152698968464165,
+        "server_total_sec_sum": 1274.380832807,
+        "load_sec_sum": 0.108963312,
+        "completion_tokens_per_wall_sec": 165.9551234543749,
+        "reviews_per_wall_sec": 0.4948134985005376
+      },
+      "SemIssueGroup": {
+        "seconds": 127.33782772603445,
+        "usage": {
+          "calls": 99,
+          "cache_hits": 0,
+          "failures": 0,
+          "prompt_tokens": 73428,
+          "completion_tokens": 15267,
+          "requests": 99
+        },
+        "requests": 99,
+        "successful_requests": 99,
+        "failed_requests": 0,
+        "retry_requests": 0,
+        "failure_types": {},
+        "truncated_replies": 0,
+        "prompt_tokens": 73428,
+        "completion_tokens": 15267,
+        "total_tokens": 88695,
+        "cached_prompt_tokens": 0,
+        "latency_mean_sec": 2.5525818466352335,
+        "latency_median_sec": 2.4046514639630914,
+        "latency_p95_sec": 4.5205953514785495,
+        "latency_max_sec": 5.619606330990791,
+        "latency_sum_sec": 252.70560281688813,
+        "wall_clock_sec": 127.33782772603445,
+        "first_request_start_to_last_end_sec": 127.31736889504828,
+        "items_per_request_mean": 1.0,
+        "server_timings_available_requests": 99,
+        "prompt_eval_sec_sum": 37.798054998,
+        "token_generation_sec_sum": 207.939290997,
+        "prompt_eval_sec_mean": 0.3817985353333333,
+        "token_generation_sec_mean": 2.100396878757576,
+        "prompt_eval_count_sum": 73428,
+        "eval_count_sum": 15267,
+        "generation_tokens_per_sec_server": 73.42046770862684,
+        "prompt_tokens_per_sec_server": 1942.639641216599,
+        "other_latency_sec_sum": 6.968256821888133,
+        "server_total_sec_sum": 252.490185007,
+        "load_sec_sum": 0.11667042299999998,
+        "completion_tokens_per_wall_sec": 119.8936739587449,
+        "reviews_per_wall_sec": 2.481587801857823
+      }
+    }
+  },
+  "batching": {
+    "batches": 64,
+    "requests": 64,
+    "failed_requests": 0,
+    "splits": 0,
+    "missing": 0,
+    "duplicated": 0,
+    "unexpected": 0,
+    "empty_aspects": 0,
+    "recovered": 0,
+    "unresolved": 0
+  },
+  "evaluation": {
+    "type": "evaluation",
+    "labels": "/data/yejinhong/bkms/semop_server/data/company_reviews_final.csv",
+    "input_reviews": 316,
+    "label_policy": "valid-only",
+    "masked_pairs": 5,
+    "scope": "all_companies_pooled",
+    "overall": {
+      "category_micro": {
+        "precision": 0.6691871455576559,
+        "recall": 0.8795031055900621,
+        "f1": 0.7600644122383252
+      },
+      "category_macro": {
+        "precision": 0.6653246479655334,
+        "recall": 0.8439860540991388,
+        "f1": 0.725279172816309
+      },
+      "sentiment_macro_on_matched_categories": {
+        "precision": 0.720086221428368,
+        "recall": 0.740063073517355,
+        "f1": 0.7208710239391537
+      },
+      "sentiment_accuracy_on_matched_categories": 0.7725988700564972,
+      "sentiment_evaluated_pairs": 708,
+      "joint_micro": {
+        "precision": 0.5170132325141777,
+        "recall": 0.6795031055900621,
+        "f1": 0.5872249060654858,
+        "true_positives": 547,
+        "false_positives": 511,
+        "false_negatives": 258
+      }
+    },
+    "reviews": 316,
+    "category": {
+      "보상·복지": {
+        "precision": 0.851851851851852,
+        "recall": 0.96234309623431,
+        "f1": 0.903732809430255,
+        "support": 239
+      },
+      "워라밸": {
+        "precision": 0.75,
+        "recall": 0.852272727272727,
+        "f1": 0.797872340425532,
+        "support": 176
+      },
+      "성장·승진": {
+        "precision": 0.658536585365854,
+        "recall": 0.6,
+        "f1": 0.627906976744186,
+        "support": 90
+      },
+      "조직문화": {
+        "precision": 0.745247148288973,
+        "recall": 0.928909952606635,
+        "f1": 0.827004219409283,
+        "support": 211
+      },
+      "경영진·경영방향": {
+        "precision": 0.320987654320988,
+        "recall": 0.876404494382022,
+        "f1": 0.469879518072289,
+        "support": 89
+      },
+      "micro avg": {
+        "precision": 0.669187145557656,
+        "recall": 0.879503105590062,
+        "f1": 0.760064412238325,
+        "support": 805
+      },
+      "macro avg": {
+        "precision": 0.665324647965533,
+        "recall": 0.843986054099139,
+        "f1": 0.725279172816309,
+        "support": 805
+      }
+    },
+    "verbatim": 0.8638941398865785,
+    "sentiment": {
+      "긍정": {
+        "precision": 0.927797833935018,
+        "recall": 0.760355029585799,
+        "f1": 0.835772357723577,
+        "support": 338
+      },
+      "부정": {
+        "precision": 0.824817518248175,
+        "recall": 0.856060606060606,
+        "f1": 0.840148698884758,
+        "support": 264
+      },
+      "혼합": {
+        "precision": 0.407643312101911,
+        "recall": 0.60377358490566,
+        "f1": 0.486692015209126,
+        "support": 106
+      },
+      "macro avg": {
+        "precision": 0.720086221428368,
+        "recall": 0.740063073517355,
+        "f1": 0.720871023939154,
+        "support": 708
+      },
+      "accuracy": {
+        "precision": null,
+        "recall": null,
+        "f1": 0.772598870056497,
+        "support": 708
+      }
+    },
+    "confusion": {
+      "긍정": {
+        "긍정": 257,
+        "부정": 19,
+        "혼합": 62
+      },
+      "부정": {
+        "긍정": 7,
+        "부정": 226,
+        "혼합": 31
+      },
+      "혼합": {
+        "긍정": 13,
+        "부정": 29,
+        "혼합": 64
+      }
+    },
+    "sentiment_by_category": {
+      "보상·복지": {
+        "n": 230,
+        "accuracy": 0.734782608695652
+      },
+      "워라밸": {
+        "n": 150,
+        "accuracy": 0.826666666666667
+      },
+      "성장·승진": {
+        "n": 54,
+        "accuracy": 0.833333333333333
+      },
+      "조직문화": {
+        "n": 196,
+        "accuracy": 0.739795918367347
+      },
+      "경영진·경영방향": {
+        "n": 78,
+        "accuracy": 0.82051282051282
+      }
+    }
+  },
+  "steps": [
+    {
+      "type": "step",
+      "step": "by_company",
+      "in": 316,
+      "out": 316,
+      "sec": 2.3099128156900406e-06,
+      "calls": 0,
+      "cache_hits": 0,
+      "failures": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "requests": 0
+    },
+    {
+      "type": "step",
+      "step": "by_period",
+      "in": 316,
+      "out": 316,
+      "sec": 0.00019767903722822666,
+      "calls": 0,
+      "cache_hits": 0,
+      "failures": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "requests": 0
+    },
+    {
+      "type": "step",
+      "step": "SemAspectExtract",
+      "in": 316,
+      "out": 1063,
+      "sec": 638.6244533699937,
+      "calls": 64,
+      "cache_hits": 0,
+      "failures": 0,
+      "prompt_tokens": 74748,
+      "completion_tokens": 105983,
+      "requests": 64
+    },
+    {
+      "type": "step",
+      "step": "by_categories",
+      "in": 1063,
+      "out": 1063,
+      "sec": 0.0003320929827168584,
+      "calls": 0,
+      "cache_hits": 0,
+      "failures": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "requests": 0
+    },
+    {
+      "type": "step",
+      "step": "SemIssueGroup",
+      "in": 1063,
+      "out": 99,
+      "sec": 127.33782772603445,
+      "calls": 99,
+      "cache_hits": 0,
+      "failures": 0,
+      "prompt_tokens": 73428,
+      "completion_tokens": 15267,
+      "requests": 99
+    },
+    {
+      "type": "step",
+      "step": "aggregate",
+      "in": 99,
+      "out": 99,
+      "sec": 0.0011751600541174412,
+      "calls": 0,
+      "cache_hits": 0,
+      "failures": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "requests": 0
+    }
+  ],
+  "runtime": {
+    "hostname": "n02",
+    "slurm_job_id": "313564",
+    "cuda_visible_devices": "0",
+    "gpus": [
+      {
+        "name": "NVIDIA RTX A6000",
+        "memory_total": "49140 MiB",
+        "driver_version": "550.127.05",
+        "uuid": "GPU-69d52a10-6a50-8660-ba5d-758091d8fdb0"
+      }
+    ],
+    "ollama": {
+      "version": "0.40.21",
+      "binary": "/data/yejinhong/bkms/ollama/bin/ollama"
+    },
+    "server_settings": {
+      "OLLAMA_NUM_PARALLEL": "2",
+      "OLLAMA_KEEP_ALIVE": "-1",
+      "OLLAMA_NO_CLOUD": "1",
+      "OLLAMA_HOST": "127.0.0.1:23564"
+    },
+    "models": {
+      "models": [
+        {
+          "name": "qwen3.5-9b-32k:latest",
+          "model": "qwen3.5-9b-32k:latest",
+          "modified_at": "2026-12-14T23:25:44.250133299+09:00",
+          "size": 6550825566,
+          "digest": "b7dcf5b4afb0b3d9f956f3b0c7c3c52fe16a8a33608d2d25fa0ab8273e8d6510",
+          "details": {
+            "parent_model": "qwen3.5:9b-q4_K_M",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35"
+            ],
+            "parameter_size": "9.0B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 262144,
+            "embedding_length": 4096,
+            "runner": "llamacpp"
+          },
+          "capabilities": [
+            "completion",
+            "vision",
+            "tools",
+            "thinking"
+          ]
+        },
+        {
+          "name": "qwen3.5:9b-q4_K_M",
+          "model": "qwen3.5:9b-q4_K_M",
+          "modified_at": "2026-12-14T23:25:42.914156455+09:00",
+          "size": 6550825550,
+          "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+          "details": {
+            "parent_model": "model.gguf",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35"
+            ],
+            "parameter_size": "9.0B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 262144,
+            "embedding_length": 4096,
+            "runner": "llamacpp"
+          },
+          "capabilities": [
+            "completion",
+            "vision",
+            "tools",
+            "thinking"
+          ]
+        }
+      ]
+    },
+    "running_models": {
+      "models": [
+        {
+          "name": "qwen3.5-9b-32k:latest",
+          "model": "qwen3.5-9b-32k:latest",
+          "size": 8129536327,
+          "digest": "b7dcf5b4afb0b3d9f956f3b0c7c3c52fe16a8a33608d2d25fa0ab8273e8d6510",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35"
+            ],
+            "parameter_size": "9.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2319-03-27T02:09:00.872470444+09:00",
+          "size_vram": 8129536327,
+          "context_length": 32768,
+          "runner": "llamacpp"
+        }
+      ]
+    },
+    "model": {
+      "thinking": {
+        "values": [
+          false,
+          true
+        ],
+        "default": true
+      },
+      "licenses": [
+        "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright 2026 Alibaba Cloud\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License."
+      ],
+      "parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95\nnum_ctx                        32768\npresence_penalty               1.5",
+      "renderer": "qwen3.5",
+      "parser": "qwen3.5",
+      "template_source": "renderer_parser",
+      "details": {
+        "parent_model": "qwen3.5:9b-q4_K_M",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "9.0B",
+        "quantization_level": "Q4_K_M",
+        "runner": "llamacpp"
+      },
+      "model_info": {
+        "general.architecture": "qwen35",
+        "general.base_model.0.name": "Qwen3.5 9B Base",
+        "general.base_model.0.organization": "Qwen",
+        "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen3.5-9B-Base",
+        "general.base_model.count": 1,
+        "general.file_type": 15,
+        "general.license": "apache-2.0",
+        "general.license.link": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/LICENSE",
+        "general.parameter_count": 8953803264,
+        "general.quantization_version": 2,
+        "general.size_label": "9.0B",
+        "general.tags": [
+          "image-text-to-text"
+        ],
+        "general.type": "model",
+        "qwen35.attention.head_count": 16,
+        "qwen35.attention.head_count_kv": 4,
+        "qwen35.attention.key_length": 256,
+        "qwen35.attention.layer_norm_rms_epsilon": 1e-06,
+        "qwen35.attention.recurrent_layers": [
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false
+        ],
+        "qwen35.attention.value_length": 256,
+        "qwen35.block_count": 32,
+        "qwen35.context_length": 262144,
+        "qwen35.embedding_length": 4096,
+        "qwen35.feed_forward_length": 12288,
+        "qwen35.full_attention_interval": 4,
+        "qwen35.rope.dimension_count": 64,
+        "qwen35.rope.dimension_sections": [
+          11,
+          11,
+          10,
+          0
+        ],
+        "qwen35.rope.freq_base": 10000000,
+        "qwen35.ssm.conv_kernel": 4,
+        "qwen35.ssm.group_count": 16,
+        "qwen35.ssm.inner_size": 4096,
+        "qwen35.ssm.state_size": 128,
+        "qwen35.ssm.time_step_rank": 32,
+        "tokenizer.ggml.add_bos_token": false,
+        "tokenizer.ggml.eos_token_id": 248046,
+        "tokenizer.ggml.model": "gpt2",
+        "tokenizer.ggml.padding_token_id": 248044,
+        "tokenizer.ggml.pre": "qwen35"
+      },
+      "projector_info": {
+        "clip.has_vision_encoder": true,
+        "clip.projector_type": "qwen3vl_merger",
+        "clip.use_gelu": true,
+        "clip.vision.attention.head_count": 16,
+        "clip.vision.attention.layer_norm_epsilon": 1e-06,
+        "clip.vision.block_count": 27,
+        "clip.vision.embedding_length": 1152,
+        "clip.vision.feed_forward_length": 4304,
+        "clip.vision.image_mean": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "clip.vision.image_size": 768,
+        "clip.vision.image_std": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "clip.vision.is_deepstack_layers": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "clip.vision.patch_size": 16,
+        "clip.vision.projection_dim": 4096,
+        "clip.vision.spatial_merge_size": 2,
+        "general.architecture": "clip",
+        "general.base_model.0.name": "Qwen3.5 9B Base",
+        "general.base_model.0.organization": "Qwen",
+        "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen3.5-9B-Base",
+        "general.base_model.count": 1,
+        "general.file_type": 32,
+        "general.license": "apache-2.0",
+        "general.license.link": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/LICENSE",
+        "general.name": "Source",
+        "general.parameter_count": 456010480,
+        "general.quantization_version": 2,
+        "general.size_label": "456M",
+        "general.tags": [
+          "image-text-to-text"
+        ],
+        "general.type": "mmproj"
+      },
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools",
+        "thinking"
+      ],
+      "modified_at": "2026-12-14T23:25:44.250133299+09:00",
+      "requires": "0.30.0",
+      "serving_context_length": 32768
+    },
+    "model_load": {
+      "load_request_sec": 3.432480387040414,
+      "load_duration_ns": null
+    }
+  },
+  "environment": {
+    "python": "3.11.18",
+    "client_platform": "Linux-5.15.0-139-generic-x86_64-with-glibc2.31",
+    "packages": {
+      "openai": "3.68.0",
+      "pandas": "3.1.2",
+      "pydantic": "2.14.4"
+    }
+  },
+  "code": {
+    "commit": "2864fafc7669faf0874ea705f53c601c7912457b",
+    "dirty_files": [
+      "M .gitignore",
+      " M README.md",
+      " M scripts/compare_optimization.py",
+      "?? results/server_optimization/",
+      "?? scripts/make_tables.py",
+      "?? scripts/package_results.py"
+    ],
+    "source_sha256": {
+      "__init__.py": "00fce34b8983849d2e264ee9fb1e10c98624d158b29fd4e974d96e7e1de328c9",
+      "baseline.py": "9c6d7b2e35abaa567cfd2b4ecbe81e4b926791b1166214664dc3cf49e5b604e3",
+      "batching.py": "c2eb0457af129d4f914a3d645e9df85b16a99570beccc42cbe802055724736c8",
+      "benchmark.py": "5a2285e4efb81b6f00b5c102db14fc8fcd75f4016927aea01d4c43046240ea83",
+      "core.py": "07cdcfb7450f333e8640ec41f15c91e409d97aa8763e7628277dbb360a599c5a",
+      "data.py": "e63cb01f4eb718250eb687941677ff29e6d073ad3ace5d6e838fb34c359e4fe7",
+      "evaluate.py": "85766767c51674827c07263e49eebe2ac1b9cbc74285672a6d98c4755101cf4d",
+      "experiment.py": "905d2535400e1c0f0f79fc21215714c76fe402c26fefc07d78b83a254f458ae7",
+      "instrument.py": "ca424c60533fc9ce3a3ff0ce864819b9130b4951982f9f6a94193d7761b38257",
+      "joins.py": "7f302a24929dbf6e513e20f74505a62bcf663175c7017a5be49ed29fa7a7fc47",
+      "llm.py": "924cfbc20b87a7faa4835b2c3c07ef09fe5ae29578c60e5daef56c0f4b11b12f",
+      "metrics.py": "942bef46c67237e86c8360d194f5825d4d27582c7d8891f2a7a5f070052d290b",
+      "ops.py": "c194d2ab85da1e5a93dd50290777204077cd24c7f2102b4f6779d768d3700eda",
+      "pipeline.py": "dd124e03cedc2b30f0677bd166d7fb71cc6a3a2296df26ef03b4e6f1ffcfd3f6",
+      "semantic.py": "d35be4b5226d999f199e7db507b9a579e5b0b9c753ade16abf34997fb0522041"
+    }
+  },
+  "definitions": {
+    "averaging": "Pool reviews from all companies; macro averages over classes, not companies.",
+    "category": "Multi-label (review_id, category); micro and macro over the 5 categories.",
+    "sentiment": "Conditional: only (review_id, category) pairs found by the model and labelled; macro over 긍정/부정/혼합; 중립 is mapped to 혼합.",
+    "joint_micro": "Exact (review_id, category, sentiment); missed categories and failed calls count as FN.",
+    "masking": "Unfinished label cells are removed from labels and predictions (neither FP nor FN).",
+    "timing": "Warmup excluded; input loading and pipeline included; scoring and export excluded.",
+    "extraction": "split: SemExtractCategory + by_categories + SemSentiment; joint: SemAspectExtract (or its micro-batched form) + by_categories.",
+    "latency": "Client wall clock per HTTP request; sums exceed wall clock when requests run in parallel.",
+    "server_timings": "prompt_eval/token_generation from Ollama's prompt_eval_duration/eval_duration (OpenAI-compatible reply field `timings`); load_duration and total_duration are not in that reply (N/A).",
+    "scope": "Review pipeline only; interview summaries and salary joins are excluded."
+  }
+}
