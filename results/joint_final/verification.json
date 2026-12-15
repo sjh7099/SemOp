@@ -1,0 +1,20 @@
+{
+  "source_and_code_hashes_match": true,
+  "review_ids_match": true,
+  "category_counts": {
+    "predicted": 1011,
+    "gold": 793,
+    "correct": 704
+  },
+  "joint_correct": 522,
+  "independent_category_metrics": {
+    "precision": 0.6963402571711177,
+    "recall": 0.8877679697351829,
+    "f1": 0.7804878048780488
+  },
+  "summary_formats_agree": true,
+  "http_successes_including_warmup": 412,
+  "truncated_responses": 0,
+  "empty_excerpts": 0,
+  "tests_passed": 26
+}

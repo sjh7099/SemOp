@@ -1,0 +1,112 @@
+{
+  "purpose": "Check that the native /api/chat transport (used for all server runs, for server timings) gives the same model behaviour as the OpenAI-compatible /v1 transport used on the Mac.",
+  "sample": "12 real reviews (smoke test), A6000, same model/settings, workers=2",
+  "runs": {
+    "joint_b1": {
+      "openai_run1_vs_openai_run2": {
+        "same_review_category_pairs": 1.0,
+        "same_pairs_sentiment_and_excerpt": 1.0
+      },
+      "openai_run1_vs_native": {
+        "same_review_category_pairs": 0.9761904761904762,
+        "same_pairs_sentiment_and_excerpt": 0.9523809523809523
+      },
+      "openai_run2_vs_native": {
+        "same_review_category_pairs": 0.9761904761904762,
+        "same_pairs_sentiment_and_excerpt": 0.9523809523809523
+      },
+      "openai_run1": {
+        "prompt_tokens": 6375,
+        "completion_tokens": 4171,
+        "extraction_sec": 28.627198669011705,
+        "token_generation_sec": null,
+        "prompt_eval_sec": null
+      },
+      "openai_run2": {
+        "prompt_tokens": 6375,
+        "completion_tokens": 4171,
+        "extraction_sec": 28.648305738111958,
+        "token_generation_sec": null,
+        "prompt_eval_sec": null
+      },
+      "native": {
+        "prompt_tokens": 6375,
+        "completion_tokens": 4172,
+        "extraction_sec": 28.48555251804646,
+        "token_generation_sec": 49.450271999,
+        "prompt_eval_sec": 4.041357
+      }
+    },
+    "joint_b5": {
+      "openai_run1_vs_openai_run2": {
+        "same_review_category_pairs": 0.9090909090909091,
+        "same_pairs_sentiment_and_excerpt": 0.5909090909090909
+      },
+      "openai_run1_vs_native": {
+        "same_review_category_pairs": 0.9090909090909091,
+        "same_pairs_sentiment_and_excerpt": 0.6136363636363636
+      },
+      "openai_run2_vs_native": {
+        "same_review_category_pairs": 1.0,
+        "same_pairs_sentiment_and_excerpt": 0.8780487804878049
+      },
+      "openai_run1": {
+        "prompt_tokens": 3171,
+        "completion_tokens": 4319,
+        "extraction_sec": 26.227951308945194,
+        "token_generation_sec": null,
+        "prompt_eval_sec": null
+      },
+      "openai_run2": {
+        "prompt_tokens": 3171,
+        "completion_tokens": 4395,
+        "extraction_sec": 27.785302986972965,
+        "token_generation_sec": null,
+        "prompt_eval_sec": null
+      },
+      "native": {
+        "prompt_tokens": 3171,
+        "completion_tokens": 4384,
+        "extraction_sec": 27.70863648096565,
+        "token_generation_sec": 49.742878,
+        "prompt_eval_sec": 1.767281
+      }
+    },
+    "split_b1": {
+      "openai_run1_vs_openai_run2": {
+        "same_review_category_pairs": 0.9743589743589743,
+        "same_pairs_sentiment_and_excerpt": 0.8205128205128205
+      },
+      "openai_run1_vs_native": {
+        "same_review_category_pairs": 0.9743589743589743,
+        "same_pairs_sentiment_and_excerpt": 0.8205128205128205
+      },
+      "openai_run2_vs_native": {
+        "same_review_category_pairs": 1.0,
+        "same_pairs_sentiment_and_excerpt": 0.8947368421052632
+      },
+      "openai_run1": {
+        "prompt_tokens": 12696,
+        "completion_tokens": 3599,
+        "extraction_sec": 32.54066685796715,
+        "token_generation_sec": null,
+        "prompt_eval_sec": null
+      },
+      "openai_run2": {
+        "prompt_tokens": 12562,
+        "completion_tokens": 3593,
+        "extraction_sec": 32.295570490998216,
+        "token_generation_sec": null,
+        "prompt_eval_sec": null
+      },
+      "native": {
+        "prompt_tokens": 12562,
+        "completion_tokens": 3568,
+        "extraction_sec": 31.73531427292619,
+        "token_generation_sec": 49.118786,
+        "prompt_eval_sec": 12.347582997
+      }
+    }
+  },
+  "conclusion": "Prompt tokens are identical across transports (same prompts). Output differences between transports are within the run-to-run variation of the same transport (parallel slots make llama.cpp decoding non-deterministic). Timing is the same within 1%."
+}

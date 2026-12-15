@@ -1,0 +1,202 @@
+{
+  "hardware": {
+    "chip": "Apple M5",
+    "memory_bytes": 17179869184
+  },
+  "ollama": {
+    "version": "0.40.21"
+  },
+  "models": {
+    "models": [
+      {
+        "name": "qwen3.5-9b-32k:latest",
+        "model": "qwen3.5-9b-32k:latest",
+        "modified_at": "2026-12-11T12:21:58.619517964+09:00",
+        "size": 6550825566,
+        "digest": "b7dcf5b4afb0b3d9f956f3b0c7c3c52fe16a8a33608d2d25fa0ab8273e8d6510",
+        "details": {
+          "parent_model": "qwen3.5:9b-q4_K_M",
+          "format": "gguf",
+          "family": "qwen35",
+          "families": [
+            "qwen35"
+          ],
+          "parameter_size": "9.0B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 262144,
+          "embedding_length": 4096,
+          "runner": "llamacpp"
+        },
+        "capabilities": [
+          "completion",
+          "vision",
+          "tools",
+          "thinking"
+        ]
+      },
+      {
+        "name": "qwen3.5:9b-q4_K_M",
+        "model": "qwen3.5:9b-q4_K_M",
+        "modified_at": "2026-12-11T12:21:55.842728905+09:00",
+        "size": 6550825550,
+        "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+        "details": {
+          "parent_model": "model.gguf",
+          "format": "gguf",
+          "family": "qwen35",
+          "families": [
+            "qwen35"
+          ],
+          "parameter_size": "9.0B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 262144,
+          "embedding_length": 4096,
+          "runner": "llamacpp"
+        },
+        "capabilities": [
+          "completion",
+          "vision",
+          "tools",
+          "thinking"
+        ]
+      }
+    ]
+  },
+  "running_models": {
+    "models": [
+      {
+        "name": "qwen3.5-9b-32k:latest",
+        "model": "qwen3.5-9b-32k:latest",
+        "size": 7955766312,
+        "digest": "b7dcf5b4afb0b3d9f956f3b0c7c3c52fe16a8a33608d2d25fa0ab8273e8d6510",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35",
+          "families": [
+            "qwen35"
+          ],
+          "parameter_size": "9.0B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-12-11T12:54:17.856553+09:00",
+        "size_vram": 7955766312,
+        "context_length": 32768,
+        "runner": "llamacpp"
+      }
+    ]
+  },
+  "model": {
+    "details": {
+      "parent_model": "qwen3.5:9b-q4_K_M",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q4_K_M",
+      "runner": "llamacpp"
+    },
+    "parameters": "top_k                          20\ntop_p                          0.95\nnum_ctx                        32768\npresence_penalty               1.5\ntemperature                    1",
+    "model_info": {
+      "general.architecture": "qwen35",
+      "general.base_model.0.name": "Qwen3.5 9B Base",
+      "general.base_model.0.organization": "Qwen",
+      "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen3.5-9B-Base",
+      "general.base_model.count": 1,
+      "general.file_type": 15,
+      "general.license": "apache-2.0",
+      "general.license.link": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/LICENSE",
+      "general.parameter_count": 8953803264,
+      "general.quantization_version": 2,
+      "general.size_label": "9.0B",
+      "general.tags": [
+        "image-text-to-text"
+      ],
+      "general.type": "model",
+      "qwen35.attention.head_count": 16,
+      "qwen35.attention.head_count_kv": 4,
+      "qwen35.attention.key_length": 256,
+      "qwen35.attention.layer_norm_rms_epsilon": 1e-06,
+      "qwen35.attention.recurrent_layers": [
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "qwen35.attention.value_length": 256,
+      "qwen35.block_count": 32,
+      "qwen35.context_length": 262144,
+      "qwen35.embedding_length": 4096,
+      "qwen35.feed_forward_length": 12288,
+      "qwen35.full_attention_interval": 4,
+      "qwen35.rope.dimension_count": 64,
+      "qwen35.rope.dimension_sections": [
+        11,
+        11,
+        10,
+        0
+      ],
+      "qwen35.rope.freq_base": 10000000,
+      "qwen35.ssm.conv_kernel": 4,
+      "qwen35.ssm.group_count": 16,
+      "qwen35.ssm.inner_size": 4096,
+      "qwen35.ssm.state_size": 128,
+      "qwen35.ssm.time_step_rank": 32,
+      "tokenizer.ggml.add_bos_token": false,
+      "tokenizer.ggml.eos_token_id": 248046,
+      "tokenizer.ggml.merges": [],
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.padding_token_id": 248044,
+      "tokenizer.ggml.pre": "qwen35",
+      "tokenizer.ggml.token_type": [],
+      "tokenizer.ggml.tokens": []
+    },
+    "capabilities": [
+      "completion",
+      "vision",
+      "tools",
+      "thinking"
+    ]
+  },
+  "server_settings": {
+    "OLLAMA_NUM_PARALLEL": 2,
+    "OLLAMA_NO_CLOUD": true,
+    "OLLAMA_HOST": "127.0.0.1:11435"
+  },
+  "model_source": "qwen3.5:9b-q4_K_M",
+  "evaluation_split": {
+    "original_dev_reviews": 97,
+    "original_test_reviews": 214,
+    "description": "Combined fully labeled dev and test reviews; not a test-only holdout score."
+  }
+}

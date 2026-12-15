@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="581.14pt" height="223.875pt" viewBox="0 0 581.14 223.875" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-15T03:13:17.742646</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 223.875 
+L 581.14 223.875 
+L 581.14 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 2 26 
+L 579.14 26 
+L 579.14 66.25 
+L 2 66.25 
+z
+" clip-path="url(#p9c35f6024c)" style="fill: #dce6f2"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 2 26 
+L 579.14 26 
+" clip-path="url(#p9c35f6024c)" style="fill: none; stroke: #1f3a5f; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 2 66.25 
+L 579.14 66.25 
+" clip-path="url(#p9c35f6024c)" style="fill: none; stroke: #1f3a5f; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 2 150.25 
+L 579.14 150.25 
+" clip-path="url(#p9c35f6024c)" style="fill: none; stroke: #1f3a5f; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: start; fill: #111111" x="2" y="13.7" transform="rotate(-0 2 13.7)">Table 5. LLM Inference Breakdown — Extraction Stage</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: start; fill: #1f3a5f" x="11" y="49.87793" transform="rotate(-0 11 49.87793)">Method</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; fill: #1f3a5f" transform="translate(126.429922 42.46574)">Average</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; fill: #1f3a5f" transform="translate(112.053125 54.998987)">Latency (s)</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; fill: #1f3a5f" transform="translate(185.602344 42.681482)">Prompt Evaluation</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; fill: #1f3a5f" transform="translate(238.295938 54.998987)">Time (s)</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; fill: #1f3a5f" transform="translate(296.381094 43.719177)">Token Generation</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; fill: #1f3a5f" transform="translate(344.795938 54.998987)">Time (s)</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; fill: #1f3a5f" transform="translate(402.771172 42.681482)">Generation Speed</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; fill: #1f3a5f" transform="translate(443.032109 54.998987)">(tokens/s)</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; fill: #1f3a5f" transform="translate(511.251406 42.658513)">Throughput</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; fill: #1f3a5f" transform="translate(515.864844 54.998987)">(reviews/s)</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: start; fill: #111111" x="11" y="79.59668" transform="rotate(-0 11 79.59668)">Split</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="167.48" y="79.59668" transform="rotate(-0 167.48 79.59668)">1.274</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="278.36" y="79.59668" transform="rotate(-0 278.36 79.59668)">318.53</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="384.86" y="79.59668" transform="rotate(-0 384.86 79.59668)">1,231.03</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="492.62" y="79.59668" transform="rotate(-0 492.62 79.59668)">69.70</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="570.14" y="79.59668" transform="rotate(-0 570.14 79.59668)">0.398</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: start; fill: #111111" x="11" y="100.59668" transform="rotate(-0 11 100.59668)">Joint (Batch 1)</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="167.48" y="100.59668" transform="rotate(-0 167.48 100.59668)">4.359</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="278.36" y="100.59668" transform="rotate(-0 278.36 100.59668)">99.98</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="384.86" y="100.59668" transform="rotate(-0 384.86 100.59668)">1,260.46</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="492.62" y="100.59668" transform="rotate(-0 492.62 100.59668)">82.21</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="570.14" y="100.59668" transform="rotate(-0 570.14 100.59668)">0.458</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: start; fill: #111111" x="11" y="121.59668" transform="rotate(-0 11 121.59668)">Joint (Batch 5)</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="167.48" y="121.59668" transform="rotate(-0 167.48 121.59668)">22.053</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="278.36" y="121.59668" transform="rotate(-0 278.36 121.59668)">29.39</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="384.86" y="121.59668" transform="rotate(-0 384.86 121.59668)">1,383.42</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="492.62" y="121.59668" transform="rotate(-0 492.62 121.59668)">84.24</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="570.14" y="121.59668" transform="rotate(-0 570.14 121.59668)">0.453</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: start; fill: #111111" x="11" y="142.59668" transform="rotate(-0 11 142.59668)">Joint (Batch 10)</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="167.48" y="142.59668" transform="rotate(-0 167.48 142.59668)">40.441</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="278.36" y="142.59668" transform="rotate(-0 278.36 142.59668)">20.03</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="384.86" y="142.59668" transform="rotate(-0 384.86 142.59668)">1,269.07</text>
+   </g>
+   <g id="text_30">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="492.62" y="142.59668" transform="rotate(-0 492.62 142.59668)">85.15</text>
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: end; fill: #111111" x="570.14" y="142.59668" transform="rotate(-0 570.14 142.59668)">0.484</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 8.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: start; fill: #444444" x="2" y="168.575" transform="rotate(-0 2 168.575)">Average latency: client wall clock per request. Prompt evaluation / token generation time: Ollama prompt_eval_duration / eval_duration summed over</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 8.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: start; fill: #444444" x="2" y="180.9" transform="rotate(-0 2 180.9)">requests (2 requests overlap, so sums exceed wall-clock time). Generation speed = output tokens / token generation time (per request stream). Throughput</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 8.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: start; fill: #444444" x="2" y="193.225" transform="rotate(-0 2 193.225)">= reviews / extraction wall-clock time.</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 8.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: start; fill: #444444" x="2" y="205.55" transform="rotate(-0 2 205.55)">Mean of 3 runs per method. NVIDIA RTX A6000, Ollama 0.40.21, qwen3.5-9b-32k (Q4_K_M, ctx 32768), temperature 0, workers = 2, no response cache,</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 8.5px; font-family: 'Liberation Sans', 'Noto Sans CJK KR', 'DejaVu Sans'; text-anchor: start; fill: #444444" x="2" y="217.875" transform="rotate(-0 2 217.875)">warmup excluded.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p9c35f6024c">
+   <rect x="0" y="0" width="581.14" height="223.875"/>
+  </clipPath>
+ </defs>
+</svg>

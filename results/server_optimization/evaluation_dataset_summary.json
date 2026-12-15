@@ -1,0 +1,34 @@
+{
+  "data": "/data/yejinhong/bkms/semop_server/data/company_reviews_final.csv",
+  "data_sha256": "54a2ff1ef8833dcd81d9add05d230f3ea19ea38e46de5424f859c2664c37bb9f",
+  "label_policy": "valid-only",
+  "source_reviews": 316,
+  "loaded_reviews": 316,
+  "dropped_empty_or_duplicate_reviews": 0,
+  "excluded_no_valid_label_reviews": 0,
+  "evaluated_reviews": 316,
+  "evaluated_companies": 20,
+  "fully_labeled_reviews": 311,
+  "partially_labeled_reviews": 5,
+  "masked_category_cells": 5,
+  "gold_sentiment_pairs": 805,
+  "gold_category_pairs": 805,
+  "scorable_review_category_cells": 1575,
+  "evaluation_scope": "all_companies_pooled",
+  "verification": {
+    "reviews": 316,
+    "gold_category_pairs": 805,
+    "gold_sentiment_pairs": 805,
+    "masked_pairs": 5,
+    "expected": {
+      "reviews": 316,
+      "gold_pairs": 805,
+      "masked_pairs": 5
+    },
+    "ok": true,
+    "contains_all_311_reference_ids_in_order": true,
+    "added_reviews": 5,
+    "same_gold_as_original_594_csv": true
+  },
+  "note": "The server CSV holds the 316 reviews with a valid label (594-row original with unlabelled reviews removed). Its 5 unfinished cells are blank sentiments of listed categories and are masked, exactly as 미완료 in the original."
+}

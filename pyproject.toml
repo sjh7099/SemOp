@@ -6,7 +6,7 @@ requires-python = ">=3.10"
 dependencies = ["openai>=2", "pydantic>=2", "pandas>=2"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "httpx"]
 
 [build-system]
 requires = ["setuptools>=68"]
