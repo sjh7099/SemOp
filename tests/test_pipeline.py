@@ -382,3 +382,27 @@ def test_keyword_baseline_is_a_drop_in_extractor(reviews, ctx):
         ("r0", "조직문화", "긍정"), ("r0", "워라밸", "부정"),
         ("r1", "워라밸", "혼합"), ("r1", "조직문화", "긍정"), ("r1", "보상·복지", "부정")}   # 칼퇴 in pros, 주말 in cons
     assert list(result.output["n_reviews"]) == [2]
+
+
+def test_keyword_baseline_uses_summary_and_advice_to_detect_categories(tmp_path, ctx):
+    summary = "연봉이 높고 야근도 잦다"
+    advice = "교육 기회를 늘렸으면 한다"
+    csv = CSV.iloc[[0]].copy()
+    csv.loc[0, "review_text"] = text(summary, "동료가 좋다", "야근이 잦음", advice)
+    csv.loc[0, "review_category"] = "보상·복지; 워라밸; 성장·승진; 조직문화"
+    csv.loc[0, ["보상·복지", "성장·승진"]] = ["긍정", "중립"]
+    path = tmp_path / "review.csv"
+    csv.to_csv(path, index=False)
+
+    result = build_pipeline(None, list(semreview.CATEGORIES), extractor="keyword").run(load_reviews(path), ctx)
+    aspects = before_grouping(result).set_index("category")
+    assert aspects.loc["워라밸", "sentiment"] == "부정"
+    assert aspects.loc["조직문화", "sentiment"] == "긍정"
+    assert aspects.loc[aspects["sentiment"].isna(), "extracted_review_text"].to_dict() == {
+        "보상·복지": summary,
+        "성장·승진": advice,
+    }
+
+    scores = score(aspects.reset_index(), load_labels(path))
+    assert scores["category"].loc["micro avg", "f1"] == 1.0
+    assert scores["sentiment_by_category"]["n"].sum() == 2
