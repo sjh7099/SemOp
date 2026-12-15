@@ -16,7 +16,7 @@ from semreview.data import ASPECT_COLUMNS, review_sentiment
 from semreview.evaluate import LABEL_COLUMNS
 from semreview.ops import AGG_COLUMNS
 from semreview.semantic import (Aspect, Aspects, CategorySummary, CategoryText, CategoryTexts, Controversy,
-                                InterviewSummary, Judgment)
+                                InterviewSummary, Judgment, controversy_text)
 
 
 def text(summary, pros, cons, advice=""):
@@ -309,6 +309,10 @@ def test_cli_joins_interviews_and_salaries_by_company_id(ctx, monkeypatch, tmp_p
 
     original = pd.read_csv(out / "6_aggregate.csv", dtype={"company_id": "string"})
     joined = pd.read_csv(out / "8_join_company_salaries.csv", dtype={"company_id": "string"})
+    final_columns = ["company_id", "company_name", "category", "n_reviews", "pos_ratio", "summary", "controversy",
+                     "interview_summary", "company_salaries"]
+    final = pd.read_csv(out / "final_table.csv", dtype={"company_id": "string"})
+    pd.testing.assert_frame_equal(final, joined[final_columns])
     records = [json.loads(line) for line in (out / "Summary.jsonl").read_text(encoding="utf-8").splitlines()]
     assert [r["type"] for r in records] == ["run"] + ["step"] * 8
     assert len(joined) == 4
@@ -352,6 +356,14 @@ def test_sem_issue_group(ctx):
     assert out.loc[("A", "조직문화"), "controversy"] == ""
     assert out.loc[("B", "워라밸")].isna().all()
     assert (ctx.llm.usage.calls, ctx.llm.usage.failures) == (2, 1)       # 3 groups, 3 calls, one failed
+
+
+def test_controversy_text_keeps_only_the_first_issue():
+    summary = CategorySummary(summary=[], controversies=[
+        Controversy(topic="야근", positive="야근이 드물다", negative="야근이 잦다"),
+        Controversy(topic="휴가", positive="연차를 자유롭게 쓴다", negative="연차를 쓰기 어렵다"),
+    ])
+    assert controversy_text(summary) == '야근: 긍정 "야근이 드물다" vs 부정 "야근이 잦다"'
 
 
 def test_aggregate():

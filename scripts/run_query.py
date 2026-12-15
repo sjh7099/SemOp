@@ -102,7 +102,9 @@ def show(answer) -> None:
         print("  요약")
         for line in (r.summary or "(없음)").splitlines():
             print(f"    {line}")
-        print(f"  쟁점: {r.controversy or '(없음)'}")
+        print("  쟁점")
+        for line in (r.controversy or "(없음)").splitlines():
+            print(f"    {line}")
         if hasattr(r, "interview_summary"):
             print(f"  면접 후기 {r.n_interview_reviews}건 요약")
             for line in (r.interview_summary or "(없음)").splitlines():
@@ -115,6 +117,11 @@ def show(answer) -> None:
                 occupation = " / ".join(salary[level] for level in ("1차직종", "2차직종") if salary[level])
                 amount = f"{salary['평균연봉']:,.2f}".rstrip("0").rstrip(".")
                 print(f"  {occupation} 평균 연봉 {amount}")
+
+
+def final_table(answer: pd.DataFrame) -> pd.DataFrame:
+    """Project the answer to the columns shown in the final CSV."""
+    return answer.drop(columns=["n_pos", "n_neg", "n_neu", "n_uncertain", "n_interview_reviews"], errors="ignore")
 
 
 def show_scores(s: dict) -> None:
@@ -205,6 +212,7 @@ def main() -> None:
         (out / "question.txt").write_text(query_text + "\n", encoding="utf-8")
         for i, step in enumerate(result.steps, 1):
             step.output.to_csv(out / f"{i}_{step.name}.csv")
+        final_table(result.output).to_csv(out / "final_table.csv", index=False)
         run = {"type": "run", "model": args.model, "extractor": args.extractor, "workers": args.workers,
                "data": args.data, "categories": args.categories, "in": len(reviews), "out": len(result.output),
                "sec": elapsed, **asdict(ctx.llm.usage)}

@@ -201,7 +201,7 @@ python scripts/run_joint_benchmark.py \
 측정 요약 JSON 4개만 Git에 포함합니다. 리뷰 원문이 담긴 단계별 CSV와 모델 파일은
 로컬에 보관합니다.
 
-`--out` 폴더에는 입력 질의 `question.txt`, 단계별 CSV, `Summary.jsonl`이 저장됩니다. 마지막 단계의 CSV가 최종 결과 표입니다. 기본 배치의 결과는 `results/test_한국지엠_bullets-<job_id>/`에 저장됩니다.
+`--out` 폴더에는 입력 질의 `question.txt`, 단계별 CSV, `Summary.jsonl`과 최종 결과 표 `final_table.csv`가 저장됩니다. 감정별 리뷰 수와 불확실 판정 수, 면접 후기 수는 단계별 CSV에서 확인할 수 있습니다. 기본 배치의 결과는 `results/test_한국지엠_bullets-<job_id>/`에 저장됩니다.
 
 Slurm 출력은 `slurm_outputs/semreview-<job_id>.out`, Ollama 로그는 `slurm_outputs/ollama-<job_id>.log`에서 확인할 수 있습니다.
 

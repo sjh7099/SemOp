@@ -232,8 +232,6 @@ class CategorySummary(BaseModel):
     controversies: list[Controversy]
 
 
-MAX_CONTROVERSIES = 3
-
 GROUP_INSTRUCTION = "이 카테고리에 대한 리뷰 발췌({extracted_review_text}, {sentiment})들을 요약하라."
 
 GROUP_SYSTEM = (
@@ -242,11 +240,13 @@ GROUP_SYSTEM = (
     "- summary는 핵심 의견을 담은 문자열 배열이다. 항목마다 주제 하나를 짧은 한 문장으로 쓰고, "
     "많이 언급된 순서로 최대 3개를 낸다. 항목에 번호나 글머리 기호를 붙이지 않는다. "
     "리뷰에 없는 내용은 쓰지 않고 요약할 내용이 없으면 빈 배열을 낸다.\n"
-    f"- controversies: 같은 대상에 대해 리뷰끼리 평가가 엇갈리는 것(예: 야근이 잦다 vs 야근이 거의 없다)만 "
-    f"최대 {MAX_CONTROVERSIES}개 쓴다. 엇갈리는 것이 없으면 빈 목록을 낸다.\n"
-    "  - topic: 평가가 엇갈리는 대상(예: 야근).\n"
-    "  - positive: 긍정적인 쪽 의견을 한 문장으로.\n"
-    "  - negative: 부정적인 쪽 의견을 한 문장으로.\n"
+    "- controversies에는 서로 다른 리뷰가 같은 구체적 질문에 반대 방향으로 답하는 쌍 중 가장 명확한 것 하나만 쓴다. "
+    "양쪽 구절만 읽어도 평가 대상이 같아야 한다. 예를 들어 '휴가를 자유롭게 쓴다'와 '일 안 하는 사람이 많다'는 각각 휴가와 근무 태도에 관한 말이므로 제외한다. "
+    "명확한 쌍이 없으면 빈 배열을 낸다.\n"
+    "  - topic은 '야근 빈도'처럼 구체적인 평가 기준 한 가지를 짧게 쓴다. "
+    "positive와 negative는 서로 다른 발췌에서 그 기준에 대한 핵심 구절 하나씩을 골라 각각 8어절 이내로 쓴다. "
+    "감정 라벨은 참고하고 발췌문의 뜻을 따른다.\n"
+    '쟁점 예시: {"topic": "야근 빈도", "positive": "야근이 드물다", "negative": "밤에 일하는 경우가 많다"}\n'
     'JSON으로만 답한다: {"summary": ["..."], "controversies": [{"topic": "...", "positive": "...", "negative": "..."}]}'
 )
 
@@ -260,11 +260,13 @@ def group_messages(instruction: str, columns: list[str], group: pd.DataFrame) ->
 
 
 def controversy_text(result: CategorySummary | None) -> str | None:
-    """'야근: 긍정 "…" vs 부정 "…" | …'; '' when there is none, None when the call failed."""
+    """Format the first controversy, an empty string for no issues, or None for a failed call."""
     if result is None:
         return None
-    return " | ".join(f'{c.topic}: 긍정 "{c.positive}" vs 부정 "{c.negative}"'
-                      for c in result.controversies[:MAX_CONTROVERSIES])
+    if not result.controversies:
+        return ""
+    issue = result.controversies[0]
+    return f'{issue.topic}: 긍정 "{issue.positive}" vs 부정 "{issue.negative}"'
 
 
 def summary_bullets(points: list[str]) -> str:
